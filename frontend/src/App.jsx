@@ -1,7 +1,7 @@
-
 import { useEffect, useState } from "react";
 import "./App.css";
 import Navbar from "./Navbar";
+import logo from "./assets/trackers_regular_logo.png";
 
 const App = () => {
   // Search states
