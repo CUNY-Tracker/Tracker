@@ -1,10 +1,15 @@
 import { NavLink } from "react-router-dom";
 import "./Navbar.css";
+import invertlogo from "./assets/trackers_inverted_logo.png";
 
 const Navbar = () => {
   return (
+    
     <nav className="navbar">
-      <div className="navbar-brand"></div>
+      
+        <div className="navbar-brand">
+          <img src={invertlogo} alt="Tracker logo" />
+        </div>
 
       <ul className="nav-links">
         <li>

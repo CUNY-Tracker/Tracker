@@ -7,16 +7,18 @@
   color: white;
 }
 
+
+
 .navbar-brand {
   display: flex;
   align-items: center;
 }
 
 .nav-links {
-  display: flex;          
+  display: flex;
   align-items: center;
   gap: 20px;
-  list-style: none;       
+  list-style: none;
   margin: 0;
   padding: 0;
 }
@@ -28,4 +30,47 @@
 
 .nav-links a:hover {
   text-decoration: underline;
+}
+
+.gradient-after-navbar {
+  background: linear-gradient(rgba(180,180,180,0.6), rgba(180,180,180,0));
+  height: 50px;
+  position: sticky;
+  top: 50px;
+  z-index: 0;
+}
+
+.navbar-logo img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.navbar {
+  justify-content: space-between;
+}
+
+.navbar-logo {
+  margin-right: auto;
+}
+
+.navbar-brand img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.navbar-stack {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.navbar {
+  position: static;
+}
+
+.gradient-after-navbar {
+  position: static;
 }

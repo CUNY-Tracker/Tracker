@@ -135,13 +135,13 @@ const Explore = () => {
 
   return (
     <main>
-      <h2>Find "your" internship</h2>
+      <h2>Find <i>your</i> internship.</h2>
 
       {/* Search form */}
       <form className="search" onSubmit={search}>
         <input
           type="text"
-          placeholder="Search for internships..."
+          placeholder="Search"
           value={role}
           onChange={(event) => setRole(event.target.value)}
         />

@@ -141,13 +141,13 @@ useEffect(() => {
   return (
     <div>
       <main>
-        <h2>Find "your" internship</h2>
+        <h2>Find <i>your</i> internship.</h2>
 
         {/* Search form */}
         <form className="search" onSubmit={search}>
           <input
             type="text"
-            placeholder="Search for internships..."
+            placeholder="Search"
             value={role}
             onChange={(event) => setRole(event.target.value)}
           />
@@ -178,6 +178,15 @@ useEffect(() => {
           </section>
         )}
 
+        {/* Link to the internship posting page */}
+        <section className="post-section">
+          <h2>Found an opportunity? Share it with other students!</h2>
+
+          <Link to="/post" className="post-toggle-button">
+            + Post Internship
+          </Link>
+        </section>
+
         {/* Display the six most recent internships */}
         <section className="jobs-section">
           <h2>Recent Internships</h2>
@@ -192,20 +201,6 @@ useEffect(() => {
             </div>
           )}
         </section>
-        
-        {/* Link to the internship posting page */}
-        <section className="post-section">
-          <h2>Share an Internship Opportunity</h2>
-
-          <p>
-            Found an internship opportunity?
-            Share it with other students!
-          </p>
-
-          <Link to="/post" className="post-toggle-button">
-            + Post Internship
-          </Link>
-        </section>
       </main>
     </div>
   );
@@ -216,12 +211,16 @@ useEffect(() => {
 const App = () => {
   return (
     <div>
-      <header>
+      <header className="hero-content">
         <h1>Tracker</h1>
-        <p>Help students to find their internship opportunities</p>
+        <p>Help <br/> students <br/> find <br/> opportunities. </p>
       </header>
 
-      <Navbar />
+      <div className="gradient-before-navbar" />
+    <div className="navbar-stack">
+        <Navbar />
+      <div className="gradient-after-navbar" />
+    </div>
 
       <Routes>
         <Route path="/" element={<LegacyHome />} />

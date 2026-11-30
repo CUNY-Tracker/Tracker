@@ -68,6 +68,9 @@ return (
         Share it with other students!
       </p>
 
+      <br></br>
+      <br></br>
+
       <form className="post-form" onSubmit={postInternship}>
 
         {/* Required internship information */}
@@ -81,6 +84,9 @@ return (
           required
         />
 
+      <br></br>
+      <br></br>
+
         <label htmlFor="role">Job Title</label>
         <input
           id="role"
@@ -91,8 +97,11 @@ return (
           required
         />
 
+      <br></br>
+      <br></br>
+
         {/* Optional internship information */}
-        <label htmlFor="postedBy">Posted By (optional)</label>
+        <label htmlFor="postedBy">Poster (optional)</label>
         <input
           id="postedBy"
           type="text"
@@ -100,6 +109,9 @@ return (
           value={postedBy}
           onChange={(event) => setPostedBy(event.target.value)}
         />
+
+        <br></br>
+        <br></br>
 
         <label htmlFor="deadline">Application Deadline</label>
         <input
@@ -109,13 +121,19 @@ return (
           onChange={(event) => setDeadline(event.target.value)}
         />
 
+      <br></br>
+      <br></br>
+
         <label htmlFor="description">Job Description (optional)</label>
-        <textarea
+        <input
           id="description"
           placeholder="Job Description"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
         />
+
+      <br></br>
+      <br></br>
 
         <label htmlFor="applicationLink">Application Link (optional)</label>
         <input
