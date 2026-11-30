@@ -1,0 +1,332 @@
+/* ===== Home page (new design) =====
+   Uses the colors and fonts from App.css.
+   --navy matches the nav bar - change it here if needed. */
+
+:root {
+  --navy: #1f2937;
+  --soft: #f6f6f8;
+}
+
+.tk-page {
+  width: 100%;
+  max-width: 920px;
+  padding: 32px 20px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  text-align: left;
+}
+
+/* Intro */
+.tk-hero h2 {
+  font-size: 2rem;
+  margin: 0 0 6px;
+}
+
+.tk-hero p {
+  margin: 0;
+}
+
+/* Search */
+.tk-search {
+  display: flex;
+  gap: 12px;
+}
+
+.tk-search input {
+  flex: 1;
+  padding: 14px 22px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--text-h);
+  outline: none;
+}
+
+.tk-search input:focus {
+  border-color: var(--navy);
+  background: var(--bg);
+}
+
+.tk-search button {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+
+.tk-search button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Filter chips */
+.tk-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tk-chip {
+  padding: 8px 20px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.tk-chip:hover {
+  border-color: var(--navy);
+}
+
+.tk-chip.is-active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+/* Stats */
+.tk-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.tk-stat {
+  background: var(--navy);
+  color: #fff;
+  border-radius: 16px;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tk-stat span {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.tk-stat strong {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+/* List */
+.tk-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.tk-list-header h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.tk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.tk-link {
+  padding: 0;
+  font-size: 0.95rem;
+  border: none;
+  background: none;
+  color: var(--text-h);
+  text-decoration: underline;
+}
+
+.tk-message {
+  text-align: center;
+}
+
+/* Card */
+.tk-card {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px 22px;
+  background: var(--bg);
+  transition: box-shadow 0.2s;
+}
+
+.tk-card:hover {
+  box-shadow: var(--shadow);
+}
+
+.tk-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.tk-logo {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: var(--navy);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.tk-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tk-card-info h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--text-h);
+}
+
+.tk-company {
+  margin: 2px 0 8px;
+}
+
+.tk-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tk-tag {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--text-h);
+  font-size: 0.8rem;
+}
+
+.tk-tag-urgent {
+  background: #fff1e6;
+  color: #b45309;
+}
+
+.tk-bookmark {
+  padding: 4px;
+  border: none;
+  background: none;
+  color: var(--text-h);
+}
+
+.tk-bookmark.is-active svg {
+  fill: currentColor;
+}
+
+.tk-details {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.tk-details p {
+  margin: 0 0 8px;
+}
+
+.tk-details strong {
+  color: var(--text-h);
+}
+
+.tk-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.tk-posted {
+  font-size: 0.85rem;
+}
+
+.tk-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Buttons */
+.tk-btn {
+  display: inline-block;
+  text-decoration: none;
+  padding: 8px 20px;
+  border: 1px solid var(--navy);
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.tk-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tk-btn-outline {
+  background: var(--bg);
+  color: var(--navy);
+}
+
+.tk-btn-dark {
+  background: var(--navy);
+  color: #fff;
+}
+
+.tk-btn-dark.is-active {
+  background: #e8f5ec;
+  border-color: #166534;
+  color: #166534;
+}
+
+/* Post section */
+.tk-post {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px;
+  border: 1px dashed var(--border);
+  border-radius: 18px;
+  text-align: center;
+}
+
+.tk-post h2,
+.tk-post p {
+  margin: 0;
+}
+
+/* Phones */
+@media (max-width: 640px) {
+  .tk-stats {
+    gap: 8px;
+  }
+
+  .tk-stat {
+    padding: 14px;
+  }
+
+  .tk-stat strong {
+    font-size: 1.5rem;
+  }
+
+  .tk-card-bottom {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tk-actions .tk-btn {
+    flex: 1;
+  }
+}
