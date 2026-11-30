@@ -5,9 +5,9 @@
   padding: 12px 24px;
   background: #1f2937;
   color: white;
-  position: sticky;
-  top: 0;
 }
+
+
 
 .navbar-brand {
   display: flex;
@@ -59,4 +59,18 @@
   width: 40px;
   height: 40px;
   object-fit: contain;
+}
+
+.navbar-stack {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.navbar {
+  position: static;
+}
+
+.gradient-after-navbar {
+  position: static;
 }

@@ -134,9 +134,14 @@ header p {
 }
 
 .gradient-before-navbar {
-  background: linear-gradient(#ffffff, #e1e1e1);
   height: 50px;
-  padding: 100px;
+  padding: 0;
+  background: linear-gradient(#fff, #e1e1e1);
+}
+
+.gradient-after-navbar {
+  height: 170px;
+  background: linear-gradient(#e1e1e1, #fff);
 }
 
 .hero {
@@ -144,10 +149,23 @@ header p {
 }
 
 .hero-content {
-  position: absolute;
-  inset: 0;              
+  margin-top: 50px;
   display: flex;
-  align-items: center;   
+  flex-direction: row;
+  align-items: center;
   justify-content: center;
-  z-index: 1;
+  gap: 1rem;
+}
+
+.navbar-area {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+label {
+  display: block;
+  margin-bottom: 1 rem;
+  color: #000000;
+  font-weight: 500;
 }
