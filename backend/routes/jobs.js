@@ -27,17 +27,22 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-// GET /api/jobs/:role -> safe search with partial matches
-router.get('/:role', async (req, res, next) => {
+// Search internships by job title or company name
+router.get('/:keyword', async (req, res, next) => {
   try {
-    const keyword = req.params.role.trim();
-    const escaped = keyword.replace(/[\\%_]/g, (char) => '\\' + char);
+    const keyword = req.params.keyword.trim();
+
+    const escaped = keyword.replace(
+      /[\\%_]/g,
+      (char) => '\\' + char
+    );
 
     const result = await db.execute({
       sql: `SELECT * FROM jobs
-            WHERE role LIKE ? ESCAPE '\'
+            WHERE role LIKE ? ESCAPE '\\'
+            OR company LIKE ? ESCAPE '\\'
             ORDER BY createdAt DESC, id DESC`,
-      args: [`%${escaped}%`],
+      args: [`%${escaped}%`, `%${escaped}%`],
     });
 
     res.status(200).json(result.rows);
