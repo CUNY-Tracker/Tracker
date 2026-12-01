@@ -5,6 +5,7 @@ import Post from "./pages/Post";
 import Navbar from "./Navbar";
 import "./App.css";
 import "./Home.css";
+import About from "./pages/About";
 
 // ---------- Helpers ----------
 
@@ -385,6 +386,7 @@ const App = () => {
         <Route path="/" element={<Home />} />
         <Route path="/explore" element={<Explore />} />
         <Route path="/post" element={<Post />} />
+        <Route path="/about" element={<About />} />
       </Routes>
     </div>
   );
