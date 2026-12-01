@@ -112,3 +112,9 @@ hr {
     grid-template-columns: 1fr;
   }
 }
+
+.logo {
+  width: 175px;
+  height: auto;
+  margin-top: 20px;
+}
