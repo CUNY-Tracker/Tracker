@@ -277,23 +277,6 @@ const Home = () => {
           </p>
         </section>
 
-        {/* Search */}
-        <form className="tk-search" onSubmit={search}>
-          <input
-            type="text"
-            placeholder="Search job titles..."
-            value={role}
-            onChange={(event) => setRole(event.target.value)}
-          />
-          <button
-            type="submit"
-            disabled={loading || !role.trim()}
-            aria-label="Search"
-          >
-            {loading ? "…" : <SearchIcon />}
-          </button>
-        </form>
-
         {/* Filter chips */}
         <div className="tk-filters">
           {FILTERS.map((name) => (
