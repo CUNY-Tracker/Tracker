@@ -204,7 +204,7 @@ const Welcome = () => {
               to="/register?role=student"
               className="welcome-cta welcome-cta-primary"
             >
-              <span>Start your free student account</span>
+              <span>Find Internships</span>
               <span aria-hidden="true">→</span>
             </Link>
 
@@ -212,7 +212,7 @@ const Welcome = () => {
               to="/register?role=poster"
               className="welcome-cta welcome-cta-secondary"
             >
-              <span>Start your free posting account</span>
+              <span>Post Internships</span>
               <span aria-hidden="true">→</span>
             </Link>
           </div>
