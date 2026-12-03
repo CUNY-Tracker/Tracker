@@ -1,7 +1,13 @@
+
 import { useEffect, useState } from "react";
+import { useAuth } from "react-oidc-context";
 
 // Explore page for searching and viewing internships
 const Explore = () => {
+  // AWS Cognito authentication
+  const auth = useAuth();
+  const accessToken = auth.user?.access_token;
+
   // Search states
   const [role, setRole] = useState("");
   const [jobs, setJobs] = useState([]);
@@ -20,59 +26,66 @@ const Explore = () => {
   const [filterBy, setFilterBy] = useState("all");
 
   // Track internship reload requests
-const [reloadCount, setReloadCount] = useState(0);
+  const [reloadCount, setReloadCount] = useState(0);
 
-// Fetch all internships from the backend
-useEffect(() => {
-  const controller = new AbortController();
+  // Fetch all internships from the backend
+  useEffect(() => {
+    if (!accessToken) return;
 
-  fetch("/api/jobs", {
-    signal: controller.signal,
-  })
-    .then((response) => {
-      if (response.status === 401) {
-        throw new Error("Please log in to access internships.");
-      }
+    const controller = new AbortController();
 
-      if (!response.ok) {
-        throw new Error(
-          "Unable to load internships. Please try again."
-        );
-      }
+    setAllJobsLoading(true);
 
-      return response.json();
+    fetch("/api/jobs", {
+      signal: controller.signal,
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
     })
-    .then((data) => {
-      if (!Array.isArray(data)) {
-        throw new Error("Invalid response from backend.");
-      }
+      .then((response) => {
+        if (response.status === 401) {
+          throw new Error("Please log in to access internships.");
+        }
 
-      if (controller.signal.aborted) return;
+        if (!response.ok) {
+          throw new Error(
+            "Unable to load internships. Please try again."
+          );
+        }
 
-      setAllJobs(data);
-      setAllJobsError("");
-    })
-    .catch((err) => {
-      if (controller.signal.aborted) return;
+        return response.json();
+      })
+      .then((data) => {
+        if (!Array.isArray(data)) {
+          throw new Error("Invalid response from backend.");
+        }
 
-      console.error("All jobs error:", err);
-      setAllJobsError(err.message);
-    })
-    .finally(() => {
-      if (!controller.signal.aborted) {
-        setAllJobsLoading(false);
-      }
-    });
+        if (controller.signal.aborted) return;
 
-  return () => controller.abort();
-}, [reloadCount]);
+        setAllJobs(data);
+        setAllJobsError("");
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
 
-// Retry loading internships
-const retryAllJobs = () => {
-  setAllJobsLoading(true);
-  setAllJobsError("");
-  setReloadCount((previous) => previous + 1);
-};
+        console.error("All jobs error:", err);
+        setAllJobsError(err.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setAllJobsLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [reloadCount, accessToken]);
+
+  // Retry loading internships
+  const retryAllJobs = () => {
+    setAllJobsLoading(true);
+    setAllJobsError("");
+    setReloadCount((previous) => previous + 1);
+  };
 
   // Search internships by job title or company name
   const search = async (event) => {
@@ -90,7 +103,12 @@ const retryAllJobs = () => {
 
     try {
       const response = await fetch(
-        "/api/jobs/" + encodeURIComponent(keyword)
+        "/api/jobs/" + encodeURIComponent(keyword),
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
       );
 
       if (response.status === 401) {

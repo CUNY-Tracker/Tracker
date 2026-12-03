@@ -19,6 +19,7 @@ export async function setupDatabase() {
       deadline TEXT,
       description TEXT,
       applicationLink TEXT,
+      ownerId TEXT,
       createdAt TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `);
@@ -27,7 +28,12 @@ export async function setupDatabase() {
   const info = await db.execute('PRAGMA table_info(jobs)');
   const existingColumns = info.rows.map((row) => row.name);
 
-  for (const column of ['deadline', 'description', 'applicationLink']) {
+  for (const column of [
+    'deadline',
+    'description',
+    'applicationLink',
+    'ownerId',
+  ]) {
     if (!existingColumns.includes(column)) {
       await db.execute(`ALTER TABLE jobs ADD COLUMN ${column} TEXT`);
     }
