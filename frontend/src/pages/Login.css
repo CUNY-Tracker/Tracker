@@ -94,7 +94,7 @@
   animation: login-enter 0.75s ease both;
 }
 
-/* Green login icon */
+/* Blue login icon */
 
 .login-icon {
   width: 52px;
@@ -103,9 +103,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0d3020;
+  background: #172554;
   border-radius: 13px;
-  color: #22c55e;
+  color: #2563eb;
 }
 
 .login-icon svg {
