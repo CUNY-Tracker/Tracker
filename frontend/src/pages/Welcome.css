@@ -100,7 +100,7 @@
   padding-left: 55px;
   align-self: center;
   text-align: left;
-  animation: welcome-copy-enter 0.85s ease both;
+  animation: none;
 }
 
 /* Journey badge */
@@ -606,6 +606,49 @@
   }
 }
 
+/* Staggered entrance for left-side content */
+
+.welcome-journey-pill,
+.welcome-title,
+.welcome-description,
+.welcome-choices,
+.welcome-signin,
+.welcome-benefits > div {
+  animation: welcome-enter 0.65s ease both;
+}
+
+.welcome-journey-pill {
+  animation-delay: 0.55s;
+}
+
+.welcome-title {
+  animation-delay: 0.7s;
+}
+
+.welcome-description {
+  animation-delay: 0.85s;
+}
+
+.welcome-choices {
+  animation-delay: 1s;
+}
+
+.welcome-signin {
+  animation-delay: 1.15s;
+}
+
+.welcome-benefits > div:nth-child(1) {
+  animation-delay: 1.3s;
+}
+
+.welcome-benefits > div:nth-child(2) {
+  animation-delay: 1.45s;
+}
+
+.welcome-benefits > div:nth-child(3) {
+  animation-delay: 1.6s;
+}
+
 /* Tablet */
 
 @media (max-width: 1050px) {
@@ -619,7 +662,7 @@
     left: 0;
     padding-left: 0;
     transform: none;
-    animation: welcome-enter 0.85s ease both;
+    animation: none;
   }
 
   .welcome-showcase {
@@ -680,12 +723,18 @@
   .welcome-showcase,
   .welcome-application,
   .welcome-racetrack,
-  .welcome-target-icon {
+  .welcome-target-icon,
+  .welcome-journey-pill,
+  .welcome-title,
+  .welcome-description,
+  .welcome-choices,
+  .welcome-signin,
+  .welcome-benefits > div {
     animation: none;
   }
 
   .welcome-copy {
-    transform: translateY(-20px);
+    transform: none;
   }
 
   .welcome-cta {
