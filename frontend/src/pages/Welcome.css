@@ -161,7 +161,7 @@
   text-align: left;
 }
 
-/* Registration buttons - smaller, same original design */
+/* Registration buttons */
 
 .welcome-choices {
   display: grid;
@@ -266,7 +266,7 @@
     drop-shadow(0 0 7px rgba(255, 255, 255, 0.2));
 }
 
-/* Dashboard showcase */
+/* Dashboard showcase - no entrance fade */
 
 .welcome-showcase {
   position: relative;
@@ -275,10 +275,10 @@
   max-width: 475px;
   margin: 0 auto;
   padding: 24px;
-  animation: welcome-enter 0.9s 0.25s ease both;
+  animation: none;
 }
 
-/* Green racetrack with moving glow - unchanged */
+/* Green racetrack with moving glow - straight alignment */
 
 .welcome-racetrack {
   position: absolute;
@@ -299,7 +299,7 @@
     0 0 25px rgba(34, 197, 94, 0.25),
     0 0 65px rgba(22, 163, 74, 0.18),
     0 0 110px rgba(22, 163, 74, 0.10);
-  transform: rotate(-2deg);
+  transform: none;
   animation: racetrack-glow 5s linear infinite;
   pointer-events: none;
 }
@@ -331,7 +331,7 @@
   }
 }
 
-/* Dashboard - unchanged from your uploaded CSS */
+/* Dashboard - straight alignment */
 
 .welcome-dashboard {
   position: relative;
@@ -342,15 +342,11 @@
   border: none;
   border-radius: 20px;
   box-shadow: none;
-  transform: rotate(1deg);
+  transform: none;
   transform-origin: center center;
 }
 
-/*
-  The dashboard background is on its own layer.
-  This lets the background fade without fading
-  the Amazon application card.
-*/
+/* Solid dark dashboard background - no gradient fade */
 
 .welcome-dashboard::before {
   content: "";
@@ -361,13 +357,7 @@
   border: 1px solid #383838;
   border-bottom: none;
   border-radius: 20px 20px 0 0;
-  background: linear-gradient(
-    to bottom,
-    #111 0%,
-    #111 78%,
-    rgba(17, 17, 17, 0.85) 88%,
-    rgba(17, 17, 17, 0) 100%
-  );
+  background: #111;
   box-shadow: 0 18px 45px #000b;
   pointer-events: none;
 }
@@ -514,7 +504,7 @@
   color: #16a34a;
 }
 
-/* Statistics below dashboard - unchanged */
+/* Statistics below dashboard - straight alignment */
 
 .welcome-summary {
   position: relative;
@@ -525,7 +515,7 @@
   padding: 0 20px;
   border: none;
   background: transparent;
-  transform: rotate(1deg);
+  transform: none;
 }
 
 .welcome-summary > div {
@@ -631,7 +621,7 @@
 
   .welcome-dashboard {
     padding: 15px 15px 0;
-    transform: rotate(0.5deg);
+    transform: none;
   }
 
   .welcome-dashboard-heading {
@@ -647,7 +637,7 @@
   }
 
   .welcome-summary {
-    transform: rotate(0.5deg);
+    transform: none;
   }
 }
 
