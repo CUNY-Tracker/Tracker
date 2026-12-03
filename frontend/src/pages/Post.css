@@ -1,0 +1,658 @@
+
+/* ========================================
+   TRACKERS - POST INTERNSHIP PAGE
+======================================== */
+
+main.post-page {
+  display: block;
+  width: 100%;
+  max-width: 1220px;
+  min-width: 0;
+  min-height: calc(100vh - 80px);
+  margin: 0 auto;
+  padding: 58px 42px 90px;
+  box-sizing: border-box;
+  color: #1f2937;
+  text-align: left;
+}
+
+/* ========================================
+   PAGE HEADING
+======================================== */
+
+main.post-page .post-hero {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0 0 32px;
+  padding: 0;
+  text-align: left;
+}
+
+main.post-page .post-hero h1 {
+  margin: 0 0 12px;
+  color: #1f2937;
+  font-size: clamp(2.15rem, 4vw, 3.2rem);
+  font-weight: 750;
+  letter-spacing: -1.8px;
+  line-height: 1.16;
+}
+
+main.post-page .post-hero p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+/* ========================================
+   FORM CARD
+======================================== */
+
+main.post-page .post-form-card {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 34px 36px;
+  box-sizing: border-box;
+  border: 1px solid #e1e2e5;
+  border-radius: 17px;
+  background: #ffffff;
+  text-align: left;
+}
+
+main.post-page .post-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+main.post-page .post-card-heading h2 {
+  margin: 0 0 7px;
+  color: #1f2937;
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+}
+
+main.post-page .post-card-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+main.post-page .post-required-note {
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
+/* ========================================
+   FORM GRID
+======================================== */
+
+main.post-page form.post-form {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+main.post-page .post-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 24px;
+  width: 100%;
+}
+
+main.post-page .post-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  min-width: 0;
+  text-align: left;
+}
+
+main.post-page .post-field-full {
+  grid-column: 1 / -1;
+}
+
+/* ========================================
+   LABELS
+======================================== */
+
+main.post-page .post-field label {
+  display: block;
+  width: 100%;
+  margin: 0;
+  color: #334155;
+  font-size: 0.86rem;
+  font-weight: 650;
+  text-align: left;
+}
+
+main.post-page .post-field label > span:not(.post-optional) {
+  color: #dc6b61;
+}
+
+main.post-page .post-optional {
+  margin-left: 5px;
+  color: #94a3b8;
+  font-size: 0.78rem;
+  font-weight: 450;
+}
+
+/* ========================================
+   INPUTS AND TEXTAREA
+======================================== */
+
+main.post-page .post-field input,
+main.post-page .post-field textarea {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 13px 15px;
+  box-sizing: border-box;
+  border: 1px solid #dfe3e8;
+  border-radius: 10px;
+  outline: none;
+  background: #ffffff;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+main.post-page .post-field input {
+  min-height: 49px;
+}
+
+main.post-page .post-field textarea {
+  min-height: 135px;
+  resize: vertical;
+}
+
+main.post-page .post-field input::placeholder,
+main.post-page .post-field textarea::placeholder {
+  color: #a0aab8;
+}
+
+main.post-page .post-field input:focus,
+main.post-page .post-field textarea:focus {
+  border-color: #64748b;
+  box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.09);
+}
+
+main.post-page .post-field input:disabled,
+main.post-page .post-field textarea:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   FORM BUTTON ROW
+======================================== */
+
+main.post-page .post-form-footer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid #edf0f2;
+}
+
+main.post-page .post-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 20px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+main.post-page .post-btn-primary {
+  border: 1px solid #1f2937;
+  background: #1f2937;
+  color: #ffffff;
+}
+
+main.post-page .post-btn-primary:hover:not(:disabled) {
+  background: #334155;
+}
+
+main.post-page .post-btn-secondary {
+  border: 1px solid #dfe3e8;
+  background: #ffffff;
+  color: #334155;
+}
+
+main.post-page .post-btn-secondary:hover:not(:disabled) {
+  background: #f5f6f8;
+}
+
+main.post-page .post-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   SUCCESS / ERROR FEEDBACK
+======================================== */
+
+main.post-page .post-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 15px 18px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+main.post-page .post-feedback-success {
+  border: 1px solid #cce5d5;
+  background: #f0faf3;
+  color: #276749;
+}
+
+main.post-page .post-feedback-error {
+  border: 1px solid #f1cccc;
+  background: #fff5f5;
+  color: #b42318;
+}
+
+main.post-page .post-feedback a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+main.post-page .post-feedback a:hover {
+  text-decoration: underline;
+}
+
+/* ========================================
+   MY LISTINGS SECTION
+======================================== */
+
+main.post-page .post-listings-section {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 46px 0 0;
+  padding: 0;
+  text-align: left;
+}
+
+main.post-page .post-listings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+main.post-page .post-listings-heading h2 {
+  margin: 0 0 8px;
+  color: #1f2937;
+  font-size: 1.6rem;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+}
+
+main.post-page .post-listings-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+main.post-page .post-listings-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px solid #e1e2e5;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* ========================================
+   LISTINGS GRID
+======================================== */
+
+main.post-page .post-listings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+/* ========================================
+   LISTING CARD
+======================================== */
+
+main.post-page .post-listing-card {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 24px;
+  box-sizing: border-box;
+  border: 1px solid #e1e2e5;
+  border-radius: 14px;
+  background: #ffffff;
+  text-align: left;
+}
+
+main.post-page .post-listing-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+main.post-page .post-listing-logo {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: #f1f5f9;
+  color: #1f2937;
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+
+main.post-page .post-listing-info {
+  flex: 1;
+  min-width: 0;
+}
+
+main.post-page .post-listing-info h3 {
+  margin: 1px 0 6px;
+  color: #1f2937;
+  font-size: 1rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+main.post-page .post-listing-info p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.84rem;
+}
+
+main.post-page .post-listing-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* ========================================
+   LISTING DETAILS
+======================================== */
+
+main.post-page .post-listing-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+main.post-page .post-listing-meta span {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 11px;
+  border-radius: 7px;
+  background: #f6f6f5;
+  color: #64748b;
+  font-size: 0.76rem;
+}
+
+main.post-page .post-listing-description {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+main.post-page .post-listing-link {
+  align-self: flex-start;
+  color: #1e40af;
+  font-size: 0.83rem;
+  font-weight: 650;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+main.post-page .post-listing-link:hover {
+  text-decoration: underline;
+}
+
+/* ========================================
+   EDIT / DELETE BUTTONS
+======================================== */
+
+main.post-page .post-listing-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 17px;
+  border-top: 1px solid #edf0f2;
+}
+
+main.post-page .post-btn-delete {
+  border: 1px solid #f1d1d1;
+  background: #fff7f7;
+  color: #b42318;
+}
+
+main.post-page .post-btn-delete:hover:not(:disabled) {
+  background: #feecec;
+}
+
+/* ========================================
+   EMPTY STATE
+======================================== */
+
+main.post-page .post-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 240px;
+  padding: 38px 24px;
+  box-sizing: border-box;
+  border: 1px dashed #dce1e7;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.75);
+  text-align: center;
+}
+
+main.post-page .post-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 17px;
+  border-radius: 13px;
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+main.post-page .post-empty h3 {
+  margin: 0 0 9px;
+  color: #1f2937;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+main.post-page .post-empty p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+/* ========================================
+   LOADING AND ERRORS
+======================================== */
+
+main.post-page .post-listings-message {
+  width: 100%;
+  padding: 25px;
+  box-sizing: border-box;
+  border: 1px solid #e1e2e5;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+main.post-page .post-listings-error {
+  color: #b42318;
+}
+
+main.post-page .post-listings-error p {
+  margin: 0 0 14px;
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (max-width: 900px) {
+  main.post-page {
+    padding: 42px 26px 70px;
+  }
+
+  main.post-page .post-form-card {
+    padding: 28px;
+  }
+
+  main.post-page .post-listings {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 640px) {
+  main.post-page {
+    padding: 34px 18px 60px;
+  }
+
+  main.post-page .post-hero h1 {
+    letter-spacing: -1.2px;
+  }
+
+  main.post-page .post-form-card {
+    padding: 22px 18px;
+  }
+
+  main.post-page .post-form-grid {
+    grid-template-columns: 1fr;
+    row-gap: 20px;
+  }
+
+  main.post-page .post-field-full {
+    grid-column: auto;
+  }
+
+  main.post-page .post-card-heading {
+    margin-bottom: 24px;
+  }
+
+  main.post-page .post-form-footer {
+    justify-content: stretch;
+  }
+
+  main.post-page .post-form-footer .post-btn {
+    flex: 1;
+  }
+
+  main.post-page .post-listings-section {
+    margin-top: 36px;
+  }
+
+  main.post-page .post-listing-card {
+    padding: 19px;
+  }
+
+  main.post-page .post-listing-top {
+    flex-wrap: wrap;
+  }
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+main.post-page button:focus-visible,
+main.post-page a:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main.post-page .post-btn,
+  main.post-page .post-field input,
+  main.post-page .post-field textarea {
+    transition: none;
+  }
+}

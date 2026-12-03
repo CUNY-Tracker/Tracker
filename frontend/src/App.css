@@ -1,25 +1,31 @@
 
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
+  --text: #686868;
+  --text-h: #242424;
+  --bg: #f8f7f3;
+  --border: #e7e5e0;
   --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
+  --accent: #1e3a8a;
+  --accent-bg: rgba(30, 58, 138, 0.08);
+  --accent-border: rgba(30, 58, 138, 0.25);
   --social-bg: rgba(244, 243, 236, 0.5);
 
   --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px,
-    rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+    rgba(0, 0, 0, 0.04) 0 8px 24px,
+    rgba(0, 0, 0, 0.02) 0 2px 6px;
 
-  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
-  --heading: system-ui, "Segoe UI", Roboto, sans-serif;
+  --sans:
+    "Plus Jakarta Sans",
+    system-ui,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+
+  --heading: var(--sans);
   --mono: ui-monospace, Consolas, monospace;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
+  font: 16px/1.5 var(--sans);
+  letter-spacing: 0;
   color-scheme: light;
   color: var(--text);
   background: var(--bg);
@@ -45,7 +51,9 @@ body {
 }
 
 button,
-input {
+input,
+textarea,
+select {
   font: inherit;
 }
 
@@ -74,7 +82,6 @@ main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 12px;
   text-align: center;
 }
@@ -88,22 +95,34 @@ hr {
   padding: 0;
 }
 
-@media (max-width: 1024px) {
-  :root {
-    font-size: 16px;
-  }
-}
-
 .jobs-list {
   display: grid;
-  grid-template-columns: repeat(3, 1fr); /* 3 columns */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
 }
 
-/* Narrow screens: 2 columns, then 1 */
+.logo {
+  width: 175px;
+  height: auto;
+  margin-top: 20px;
+}
+
+/* Main authenticated app layout */
+.trackers-layout {
+  min-height: 100vh;
+  background: #f8f7f3;
+}
+
+/* Home page only */
+.trackers-home-main {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
 @media (max-width: 900px) {
   .jobs-list {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -111,10 +130,4 @@ hr {
   .jobs-list {
     grid-template-columns: 1fr;
   }
-}
-
-.logo {
-  width: 175px;
-  height: auto;
-  margin-top: 20px;
 }

@@ -1,40 +1,194 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "react-oidc-context";
+import "./Explore.css";
 
-// Explore page for searching and viewing internships
+/* ========================================
+   ICONS
+======================================== */
+
+function SearchIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.35-4.35" />
+    </svg>
+  );
+}
+
+function BookmarkIcon({ filled }) {
+  return (
+    <svg
+      width="21"
+      height="21"
+      viewBox="0 0 24 24"
+      fill={filled ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+    </svg>
+  );
+}
+
+function BuildingIcon() {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="4" y="2" width="16" height="20" rx="2" />
+      <path d="M9 22v-4h6v4M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01" />
+    </svg>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" />
+    </svg>
+  );
+}
+
+/* ========================================
+   SAVED INTERNSHIPS
+======================================== */
+
+const SAVED_KEY = "savedJobs";
+
+const getSavedKey = (userId) =>
+  `${SAVED_KEY}:${userId || "guest"}`;
+
+const readSavedIds = (userId) => {
+  try {
+    const stored = JSON.parse(
+      localStorage.getItem(getSavedKey(userId)) || "[]"
+    );
+
+    return Array.isArray(stored) ? stored : [];
+  } catch {
+    return [];
+  }
+};
+
+/* ========================================
+   DATE FORMATTING
+======================================== */
+
+const formatDeadline = (deadline) => {
+  if (!deadline) return "No deadline";
+
+  const date = new Date(
+    `${String(deadline).slice(0, 10)}T12:00:00`
+  );
+
+  if (Number.isNaN(date.getTime())) {
+    return deadline;
+  }
+
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+};
+
+/* ========================================
+   EXPLORE COMPONENT
+======================================== */
+
 const Explore = () => {
-  // AWS Cognito authentication
   const auth = useAuth();
   const accessToken = auth.user?.access_token;
 
-  // Search states
+  const userId =
+    auth.user?.profile?.sub ||
+    auth.user?.profile?.email ||
+    "guest";
+
+  /* Search states */
+
   const [role, setRole] = useState("");
   const [jobs, setJobs] = useState([]);
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // All internship states
+  /* All internship states */
+
   const [allJobs, setAllJobs] = useState([]);
   const [allJobsError, setAllJobsError] = useState("");
   const [allJobsLoading, setAllJobsLoading] = useState(true);
+
+  /* Card states */
+
   const [expandedJobId, setExpandedJobId] = useState(null);
 
-  // Sorting and filtering states
+  /* Sorting and filtering */
+
   const [sortBy, setSortBy] = useState("newest");
   const [filterBy, setFilterBy] = useState("all");
 
-  // Track internship reload requests
+  /* Reload state */
+
   const [reloadCount, setReloadCount] = useState(0);
 
-  // Fetch all internships from the backend
+  /* Saved internships */
+
+  const [savedIds, setSavedIds] = useState(() =>
+    readSavedIds(userId)
+  );
+
   useEffect(() => {
-    if (!accessToken) return;
+    setSavedIds(readSavedIds(userId));
+  }, [userId]);
+
+  /* ========================================
+     FETCH ALL INTERNSHIPS
+  ======================================== */
+
+  useEffect(() => {
+    if (!accessToken) {
+      setAllJobsLoading(false);
+      return;
+    }
 
     const controller = new AbortController();
 
     setAllJobsLoading(true);
+    setAllJobsError("");
 
     fetch("/api/jobs", {
       signal: controller.signal,
@@ -44,7 +198,9 @@ const Explore = () => {
     })
       .then((response) => {
         if (response.status === 401) {
-          throw new Error("Please log in to access internships.");
+          throw new Error(
+            "Please log in to access internships."
+          );
         }
 
         if (!response.ok) {
@@ -80,14 +236,20 @@ const Explore = () => {
     return () => controller.abort();
   }, [reloadCount, accessToken]);
 
-  // Retry loading internships
+  /* ========================================
+     RETRY FETCH
+  ======================================== */
+
   const retryAllJobs = () => {
     setAllJobsLoading(true);
     setAllJobsError("");
     setReloadCount((previous) => previous + 1);
   };
 
-  // Search internships by job title or company name
+  /* ========================================
+     SEARCH INTERNSHIPS
+  ======================================== */
+
   const search = async (event) => {
     event.preventDefault();
 
@@ -112,7 +274,9 @@ const Explore = () => {
       );
 
       if (response.status === 401) {
-        throw new Error("Please log in to access internships.");
+        throw new Error(
+          "Please log in to access internships."
+        );
       }
 
       if (!response.ok) {
@@ -129,17 +293,18 @@ const Explore = () => {
 
       setJobs(data);
       setSearched(true);
-
     } catch (err) {
       console.error("Search error:", err);
       setError(err.message);
-
     } finally {
       setLoading(false);
     }
   };
 
-  // Clear search results and return to all internships
+  /* ========================================
+     CLEAR SEARCH
+  ======================================== */
+
   const clearSearch = () => {
     setRole("");
     setJobs([]);
@@ -148,7 +313,10 @@ const Explore = () => {
     setExpandedJobId(null);
   };
 
-  // Get today's date in YYYY-MM-DD format
+  /* ========================================
+     DATE HELPER
+  ======================================== */
+
   const getToday = () => {
     const today = new Date();
 
@@ -159,32 +327,40 @@ const Explore = () => {
     return `${year}-${month}-${day}`;
   };
 
-  // Filter internships based on the selected option
+  /* ========================================
+     FILTER INTERNSHIPS
+  ======================================== */
+
   const filterJobs = (jobList) => {
     const today = getToday();
 
     switch (filterBy) {
       case "open":
         return jobList.filter(
-          (job) => job.deadline && job.deadline >= today
+          (job) =>
+            job.deadline &&
+            String(job.deadline).slice(0, 10) >= today
         );
 
       case "closed":
         return jobList.filter(
-          (job) => job.deadline && job.deadline < today
+          (job) =>
+            job.deadline &&
+            String(job.deadline).slice(0, 10) < today
         );
 
       case "noDeadline":
-        return jobList.filter(
-          (job) => !job.deadline
-        );
+        return jobList.filter((job) => !job.deadline);
 
       default:
         return jobList;
     }
   };
 
-  // Sort internships based on the selected option
+  /* ========================================
+     SORT INTERNSHIPS
+  ======================================== */
+
   const sortJobs = (jobList) => {
     const sortedJobs = [...jobList];
 
@@ -192,13 +368,15 @@ const Explore = () => {
       case "newest":
         return sortedJobs.sort(
           (a, b) =>
-            new Date(b.createdAt) - new Date(a.createdAt)
+            new Date(b.createdAt || 0) -
+            new Date(a.createdAt || 0)
         );
 
       case "oldest":
         return sortedJobs.sort(
           (a, b) =>
-            new Date(a.createdAt) - new Date(b.createdAt)
+            new Date(a.createdAt || 0) -
+            new Date(b.createdAt || 0)
         );
 
       case "deadline":
@@ -211,13 +389,13 @@ const Explore = () => {
         });
 
       case "companyAZ":
-        return sortedJobs.sort(
-          (a, b) => a.company.localeCompare(b.company)
+        return sortedJobs.sort((a, b) =>
+          (a.company || "").localeCompare(b.company || "")
         );
 
       case "companyZA":
-        return sortedJobs.sort(
-          (a, b) => b.company.localeCompare(a.company)
+        return sortedJobs.sort((a, b) =>
+          (b.company || "").localeCompare(a.company || "")
         );
 
       default:
@@ -225,7 +403,10 @@ const Explore = () => {
     }
   };
 
-  // Check whether an application link is safe to display
+  /* ========================================
+     VALIDATE APPLICATION URL
+  ======================================== */
+
   const isValidUrl = (value) => {
     try {
       const url = new URL(value);
@@ -239,80 +420,203 @@ const Explore = () => {
     }
   };
 
-  // Expand or collapse an internship card
+  /* ========================================
+     EXPAND / COLLAPSE CARD
+  ======================================== */
+
   const toggleJob = (jobId) => {
     setExpandedJobId((previousId) =>
       previousId === jobId ? null : jobId
     );
   };
 
-  // Render a card with expandable internship details
-  const renderJobCard = (job) => (
-    <div className="job-card" key={job.id}>
-      <button
-        type="button"
-        className="job-card-header"
-        onClick={() => toggleJob(job.id)}
-        aria-expanded={expandedJobId === job.id}
-      >
-        <div>
-          <h3>{job.role}</h3>
-          <p>{job.company}</p>
-          <p>
-            Deadline: {job.deadline || "Not provided"}
-          </p>
+  /* ========================================
+     SAVE / UNSAVE INTERNSHIP
+  ======================================== */
+
+  const toggleSaved = (jobId) => {
+    const id = String(jobId);
+
+    setSavedIds((previous) => {
+      const next = previous.map(String).includes(id)
+        ? previous.filter(
+            (savedId) => String(savedId) !== id
+          )
+        : [...previous, id];
+
+      localStorage.setItem(
+        getSavedKey(userId),
+        JSON.stringify(next)
+      );
+
+      return next;
+    });
+  };
+
+  /* ========================================
+     RENDER INTERNSHIP CARD
+  ======================================== */
+
+  const renderJobCard = (job) => {
+    const expanded = expandedJobId === job.id;
+
+    const saved = savedIds
+      .map(String)
+      .includes(String(job.id));
+
+    return (
+      <article className="explore-card" key={job.id}>
+        {/* Top row: icon, title, company, bookmark */}
+
+        <div className="explore-card-main">
+          <div className="explore-company-icon">
+            <BuildingIcon />
+          </div>
+
+          <div className="explore-card-content">
+            <h3>{job.role}</h3>
+
+            <p className="explore-company-name">
+              {job.company}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className={`explore-bookmark ${
+              saved ? "is-saved" : ""
+            }`}
+            onClick={() => toggleSaved(job.id)}
+            aria-label={
+              saved
+                ? "Remove saved internship"
+                : "Save internship"
+            }
+            aria-pressed={saved}
+            title={
+              saved
+                ? "Remove from saved"
+                : "Save internship"
+            }
+          >
+            <BookmarkIcon filled={saved} />
+          </button>
         </div>
 
-        <span>
-          {expandedJobId === job.id ? "−" : "+"}
-        </span>
-      </button>
+        {/* Bottom row: tags and View details */}
 
-      {/* Show additional internship details */}
-      {expandedJobId === job.id && (
-        <div className="job-card-details">
-          <p>
-            <strong>Description:</strong>{" "}
-            {job.description || "Not provided"}
-          </p>
+        <div className="explore-card-bottom">
+          <div className="explore-tags">
+            <span className="explore-tag">
+              Internship
+            </span>
 
-          <p>
-            <strong>Posted by:</strong>{" "}
-            {job.postedBy || "student"}
-          </p>
+            <span className="explore-tag explore-deadline">
+              <CalendarIcon />
+              {formatDeadline(job.deadline)}
+            </span>
+          </div>
 
-          {/* Open the external application page */}
-          {job.applicationLink &&
-            isValidUrl(job.applicationLink) && (
-              <a
-                href={job.applicationLink}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Apply Here
-              </a>
-            )}
+          <button
+            type="button"
+            className="explore-details-button"
+            onClick={() => toggleJob(job.id)}
+            aria-expanded={expanded}
+          >
+            {expanded ? "Hide details" : "View details"}
+
+            <span aria-hidden="true">
+              {expanded ? "↑" : "→"}
+            </span>
+          </button>
         </div>
-      )}
-    </div>
-  );
 
-  // Apply filters and sorting to internships
+        {/* Expanded internship details */}
+
+        {expanded && (
+          <div className="explore-card-details">
+            <p>
+              <strong>Description</strong>
+
+              <span>
+                {job.description || "Not provided"}
+              </span>
+            </p>
+
+            <p>
+              <strong>Posted by</strong>
+
+              <span>
+                {job.postedBy || "student"}
+              </span>
+            </p>
+
+            {job.applicationLink &&
+              isValidUrl(job.applicationLink) && (
+                <a
+                  href={job.applicationLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="explore-apply"
+                >
+                  Apply Here
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )}
+          </div>
+        )}
+      </article>
+    );
+  };
+
+  /* ========================================
+     APPLY FILTERING AND SORTING
+  ======================================== */
+
   const displayedJobs = sortJobs(filterJobs(jobs));
+
   const displayedAllJobs = sortJobs(filterJobs(allJobs));
 
-  return (
-    <main>
-      <h2>Find <i>your</i> internship.</h2>
+  const visibleJobs = searched
+    ? displayedJobs
+    : displayedAllJobs;
 
-      {/* Search form */}
-      <form className="search" onSubmit={search}>
+  /* ========================================
+     PAGE
+  ======================================== */
+
+  return (
+    <main className="explore-page">
+      {/* Heading */}
+
+      <section className="explore-hero">
+        <h1>Explore internships</h1>
+
+        <p>
+          Discover opportunities that match your interests
+          and career goals.
+        </p>
+      </section>
+
+      {/* Search bar */}
+
+      <form
+        className="explore-search"
+        onSubmit={search}
+      >
+        <span className="explore-search-icon">
+          <SearchIcon />
+        </span>
+
         <input
           type="text"
-          placeholder="Search company or job title"
+          placeholder="Search companies or job titles..."
           value={role}
-          onChange={(event) => setRole(event.target.value)}
+          onChange={(event) =>
+            setRole(event.target.value)
+          }
           disabled={loading}
+          aria-label="Search internships"
         />
 
         <button
@@ -323,108 +627,144 @@ const Explore = () => {
         </button>
       </form>
 
-      {/* Clear search button */}
+      {/* Clear search */}
+
       {(searched || error) && (
         <button
           type="button"
+          className="explore-clear"
           onClick={clearSearch}
           disabled={loading}
         >
-          Clear Search
+          Clear search
         </button>
       )}
 
-      {/* Internship sorting options */}
-      <div className="sort-section">
-        <label htmlFor="sortBy">Sort by: </label>
+      {/* Results */}
 
-        <select
-          id="sortBy"
-          value={sortBy}
-          onChange={(event) => setSortBy(event.target.value)}
-        >
-          <option value="newest">Newest First</option>
-          <option value="oldest">Oldest First</option>
-          <option value="deadline">
-            Deadline: Soonest First
-          </option>
-          <option value="companyAZ">Company: A-Z</option>
-          <option value="companyZA">Company: Z-A</option>
-        </select>
-      </div>
+      <section className="explore-results">
+        {/* Count, filters and sorting */}
 
-      {/* Internship filtering options */}
-      <div className="filter-section">
-        <label htmlFor="filterBy">Filter by: </label>
+        <div className="explore-toolbar">
+          <p className="explore-count">
+            {loading || (!searched && allJobsLoading)
+              ? "Loading internships..."
+              : `${visibleJobs.length} internships found`}
+          </p>
 
-        <select
-          id="filterBy"
-          value={filterBy}
-          onChange={(event) => setFilterBy(event.target.value)}
-        >
-          <option value="all">All Internships</option>
-          <option value="open">Open Internships</option>
-          <option value="closed">Closed Internships</option>
-          <option value="noDeadline">No Deadline</option>
-        </select>
-      </div>
+          <div className="explore-controls">
+            {/* Filter dropdown */}
 
-      {/* Search status */}
-      {error && <p role="alert">{error}</p>}
-      {loading && <p>Loading internships...</p>}
+            <select
+              aria-label="Filter internships"
+              value={filterBy}
+              onChange={(event) =>
+                setFilterBy(event.target.value)
+              }
+            >
+              <option value="all">
+                All internships
+              </option>
 
-      {/* Display search results */}
-      {searched && (
-        <section className="jobs-section">
-          <h2>Search Results</h2>
+              <option value="open">
+                Open internships
+              </option>
 
-          <p>{displayedJobs.length} internships found.</p>
+              <option value="closed">
+                Closed internships
+              </option>
 
-          {displayedJobs.length === 0 ? (
-            <p>No matching internships found.</p>
-          ) : (
-            <div className="jobs-list">
-              {displayedJobs.map(renderJobCard)}
-            </div>
-          )}
-        </section>
-      )}
+              <option value="noDeadline">
+                No deadline
+              </option>
+            </select>
 
-      {/* Display all internships when there is no active search */}
-      {!searched && !loading && !error && (
-        <section className="jobs-section">
-          <h2>All Internships</h2>
+            {/* Sorting dropdown */}
 
-          {allJobsLoading ? (
-            <p>Loading internships...</p>
-          ) : allJobsError ? (
-            <div>
-              <p role="alert">{allJobsError}</p>
+            <select
+              aria-label="Sort internships"
+              value={sortBy}
+              onChange={(event) =>
+                setSortBy(event.target.value)
+              }
+            >
+              <option value="newest">
+                Newest first
+              </option>
 
-              <button
-                type="button"
-                onClick={retryAllJobs}
-              >
-                Retry
-              </button>
-            </div>
-          ) : (
-            <>
+              <option value="oldest">
+                Oldest first
+              </option>
+
+              <option value="deadline">
+                Deadline: soonest
+              </option>
+
+              <option value="companyAZ">
+                Company: A-Z
+              </option>
+
+              <option value="companyZA">
+                Company: Z-A
+              </option>
+            </select>
+          </div>
+        </div>
+
+        {/* Search error */}
+
+        {error && (
+          <p
+            className="explore-message"
+            role="alert"
+          >
+            {error}
+          </p>
+        )}
+
+        {/* Backend loading error */}
+
+        {!searched && allJobsError && (
+          <div className="explore-message">
+            <p role="alert">
+              {allJobsError}
+            </p>
+
+            <button
+              type="button"
+              className="explore-retry"
+              onClick={retryAllJobs}
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {/* Internship results */}
+
+        {loading ||
+        (!searched && allJobsLoading) ? (
+          <p className="explore-message">
+            Loading internships...
+          </p>
+        ) : !error &&
+          (searched || !allJobsError) ? (
+          visibleJobs.length === 0 ? (
+            <div className="explore-empty">
+              <h3>No internships found</h3>
+
               <p>
-                {displayedAllJobs.length} internships found.
+                Try another search or adjust your
+                filters to find more opportunities.
               </p>
-
-              {displayedAllJobs.length === 0 ? (
-                <p>No matching internships found.</p>
-              ) : (
-                <div className="jobs-list">
-                  {displayedAllJobs.map(renderJobCard)}
-                </div>
-              )}
-            </>
-          )}
-        </section>
-      )}
+            </div>
+          ) : (
+            <div className="explore-jobs-list">
+              {visibleJobs.map(renderJobCard)}
+            </div>
+          )
+        ) : null}
+      </section>
     </main>
   );
 };

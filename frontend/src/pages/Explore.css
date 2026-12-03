@@ -1,0 +1,663 @@
+
+/* ========================================
+   EXPLORE PAGE - TRACKERS
+======================================== */
+
+main.explore-page {
+  display: block;
+  width: 100%;
+  max-width: 1220px;
+  min-width: 0;
+  min-height: calc(100vh - 80px);
+  margin: 0 auto;
+  padding: 58px 42px 90px;
+  box-sizing: border-box;
+  color: #1f2937;
+  text-align: left;
+}
+
+/* ========================================
+   PAGE HEADING
+======================================== */
+
+main.explore-page .explore-hero {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0 0 28px;
+  padding: 0;
+  text-align: left;
+}
+
+main.explore-page .explore-hero h1 {
+  margin: 0 0 12px;
+  color: #1f2937;
+  font-size: clamp(2.15rem, 4vw, 3.2rem);
+  font-weight: 750;
+  letter-spacing: -1.8px;
+  line-height: 1.16;
+  text-align: left;
+}
+
+main.explore-page .explore-hero p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  text-align: left;
+}
+
+/* ========================================
+   SEARCH BAR
+======================================== */
+
+main.explore-page form.explore-search {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 7px 7px 7px 20px;
+  box-sizing: border-box;
+  border: 1px solid #e1e2e5;
+  border-radius: 16px;
+  background: #ffffff;
+  text-align: left;
+  transition: border-color 0.2s ease;
+}
+
+main.explore-page form.explore-search:focus-within {
+  border-color: #94a3b8;
+}
+
+main.explore-page .explore-search-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+main.explore-page .explore-search input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 14px 4px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+main.explore-page .explore-search input::placeholder {
+  color: #94a3b8;
+}
+
+main.explore-page .explore-search button {
+  flex-shrink: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 26px;
+  border: none;
+  border-radius: 10px;
+  background: #1f2937;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+main.explore-page .explore-search button:hover:not(:disabled) {
+  background: #334155;
+}
+
+main.explore-page .explore-search button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   CLEAR SEARCH
+======================================== */
+
+main.explore-page .explore-clear {
+  display: inline-flex;
+  align-items: center;
+  margin: 12px 0 0;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+main.explore-page .explore-clear:hover {
+  text-decoration: underline;
+}
+
+/* ========================================
+   RESULTS SECTION
+======================================== */
+
+main.explore-page section.explore-results {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 26px 0 0;
+  padding: 0;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+/* ========================================
+   RESULTS TOOLBAR
+======================================== */
+
+main.explore-page .explore-toolbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: none;
+  gap: 16px;
+  margin: 0 0 24px;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+main.explore-page .explore-count {
+  margin: 0;
+  padding: 0;
+  color: #475569;
+  font-size: 0.87rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+main.explore-page .explore-controls {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-left: auto;
+}
+
+main.explore-page .explore-controls select {
+  width: auto;
+  min-width: 160px;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 32px 0 15px;
+  border: 1px solid #e1e2e5;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+main.explore-page .explore-controls select:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* ========================================
+   FULL-WIDTH INTERNSHIP LIST
+======================================== */
+
+main.explore-page .explore-jobs-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  gap: 15px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ========================================
+   INTERNSHIP CARD
+======================================== */
+
+main.explore-page article.explore-card {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 24px;
+  box-sizing: border-box;
+  border: 1px solid #e1e2e5;
+  border-radius: 15px;
+  background: #ffffff;
+  color: #1f2937;
+  text-align: left;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+main.explore-page article.explore-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 24px rgba(31, 41, 55, 0.04);
+  transform: translateY(-1px);
+}
+
+/* ========================================
+   CARD TOP ROW
+======================================== */
+
+main.explore-page .explore-card-main {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  width: 100%;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+}
+
+/* ========================================
+   COMPANY ICON
+======================================== */
+
+main.explore-page .explore-company-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: #f1f5f9;
+  color: #1f2937;
+}
+
+main.explore-page .explore-company-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ========================================
+   JOB TITLE AND COMPANY
+======================================== */
+
+main.explore-page .explore-card-content {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+  text-align: left;
+}
+
+main.explore-page .explore-card-content h3 {
+  margin: 0 0 8px;
+  color: #1f2937;
+  font-size: 1.1rem;
+  font-weight: 750;
+  line-height: 1.35;
+  letter-spacing: -0.3px;
+  text-align: left;
+}
+
+main.explore-page .explore-company-name {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+/* ========================================
+   BOOKMARK BUTTON
+======================================== */
+
+main.explore-page .explore-bookmark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  margin: 0 0 0 auto;
+  padding: 5px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+main.explore-page .explore-bookmark:hover {
+  background: #f1f5f9;
+  color: #1e40af;
+}
+
+main.explore-page .explore-bookmark.is-saved {
+  color: #1e40af;
+}
+
+/* ========================================
+   CARD BOTTOM ROW
+======================================== */
+
+main.explore-page .explore-card-bottom {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 12px;
+  margin: 21px 0 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ========================================
+   INTERNSHIP TAGS
+======================================== */
+
+main.explore-page .explore-tags {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+}
+
+main.explore-page .explore-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border: none;
+  border-radius: 20px;
+  background: #f1f1f1;
+  color: #242424;
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+main.explore-page .explore-deadline svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* ========================================
+   VIEW DETAILS
+======================================== */
+
+main.explore-page .explore-details-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 9px;
+  margin: 0 0 0 auto;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: #1e40af;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+main.explore-page .explore-details-button:hover {
+  color: #2563eb;
+}
+
+main.explore-page .explore-details-button span {
+  font-size: 1rem;
+}
+
+/* ========================================
+   EXPANDED JOB DETAILS
+======================================== */
+
+main.explore-page .explore-card-details {
+  display: block;
+  width: 100%;
+  margin: 22px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid #e9e7e2;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+main.explore-page .explore-card-details p {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 17px;
+  color: #64748b;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+main.explore-page .explore-card-details strong {
+  color: #1f2937;
+  font-weight: 650;
+}
+
+main.explore-page .explore-card-details span {
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   APPLY BUTTON
+======================================== */
+
+main.explore-page .explore-apply {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border-radius: 8px;
+  background: #1f2937;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+main.explore-page .explore-apply:hover {
+  background: #334155;
+  color: #ffffff;
+}
+
+/* ========================================
+   LOADING AND ERROR MESSAGES
+======================================== */
+
+main.explore-page .explore-message {
+  width: 100%;
+  margin: 18px 0;
+  padding: 24px;
+  box-sizing: border-box;
+  border: 1px solid #e9e7e2;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #777773;
+  font-size: 0.87rem;
+  text-align: center;
+}
+
+main.explore-page .explore-message p {
+  margin: 0 0 12px;
+}
+
+main.explore-page .explore-retry {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #1f2937;
+  color: #ffffff;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+main.explore-page .explore-retry:hover {
+  background: #334155;
+}
+
+/* ========================================
+   EMPTY STATE
+======================================== */
+
+main.explore-page .explore-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 220px;
+  padding: 40px 24px;
+  box-sizing: border-box;
+  border: 1px dashed #dedbd5;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.65);
+  text-align: center;
+}
+
+main.explore-page .explore-empty h3 {
+  margin: 0 0 9px;
+  color: #292929;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+main.explore-page .explore-empty p {
+  max-width: 420px;
+  margin: 0;
+  color: #85837e;
+  font-size: 0.86rem;
+  line-height: 1.7;
+}
+
+/* ========================================
+   RESPONSIVE - TABLET
+======================================== */
+
+@media (max-width: 900px) {
+  main.explore-page {
+    padding: 42px 26px 70px;
+  }
+}
+
+/* ========================================
+   RESPONSIVE - MOBILE
+======================================== */
+
+@media (max-width: 640px) {
+  main.explore-page {
+    padding: 34px 18px 60px;
+  }
+
+  main.explore-page .explore-hero h1 {
+    letter-spacing: -1.2px;
+  }
+
+  main.explore-page form.explore-search {
+    gap: 8px;
+    padding-left: 13px;
+  }
+
+  main.explore-page .explore-search input {
+    font-size: 0.82rem;
+  }
+
+  main.explore-page .explore-search button {
+    padding: 0 16px;
+  }
+
+  main.explore-page .explore-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  main.explore-page .explore-controls {
+    justify-content: flex-start;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  main.explore-page .explore-controls select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  main.explore-page article.explore-card {
+    padding: 19px 17px;
+  }
+
+  main.explore-page .explore-card-main {
+    gap: 12px;
+  }
+
+  main.explore-page .explore-company-icon {
+    width: 45px;
+    height: 45px;
+  }
+
+  main.explore-page .explore-company-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  main.explore-page .explore-card-content h3 {
+    font-size: 0.98rem;
+  }
+
+  main.explore-page .explore-card-bottom {
+    margin-top: 18px;
+  }
+}
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  main.explore-page article.explore-card,
+  main.explore-page .explore-bookmark,
+  main.explore-page form.explore-search {
+    transition: none;
+  }
+
+  main.explore-page article.explore-card:hover {
+    transform: none;
+  }
+}

@@ -2,15 +2,12 @@
 import { NavLink } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
 import "./Navbar.css";
-import invertlogo from "./assets/trackers_inverted_logo.png";
 
 const Navbar = () => {
   const auth = useAuth();
 
-  // Read Cognito groups from the access token
   const getUserGroups = () => {
     const token = auth.user?.access_token;
-
     if (!token) return [];
 
     try {
@@ -33,7 +30,6 @@ const Navbar = () => {
   const isPoster = groups.includes("Poster");
   const isAdmin = groups.includes("Admin");
 
-  // Log out of Trackers and Cognito
   const handleLogout = async () => {
     try {
       await auth.removeUser();
@@ -59,40 +55,77 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="navbar">
-      <div className="navbar-brand">
-        <img src={invertlogo} alt="Tracker logo" />
-      </div>
+    <nav className="navbar" aria-label="Main navigation">
+      <NavLink to="/home" className="navbar-brand">
+        Trackers<span className="navbar-brand-dot">.</span>
+      </NavLink>
 
       <ul className="nav-links">
         <li>
-          <NavLink to="/home">Home</NavLink>
+          <NavLink
+            to="/home"
+            className={({ isActive }) =>
+              `nav-link${isActive ? " active" : ""}`
+            }
+          >
+            Home
+          </NavLink>
         </li>
 
         <li>
-          <NavLink to="/explore">Explore</NavLink>
+          <NavLink
+            to="/explore"
+            className={({ isActive }) =>
+              `nav-link${isActive ? " active" : ""}`
+            }
+          >
+            Explore
+          </NavLink>
         </li>
 
-        {/* Only Posters can see Post */}
         {isPoster && (
           <li>
-            <NavLink to="/post">Post</NavLink>
+            <NavLink
+              to="/post"
+              className={({ isActive }) =>
+                `nav-link${isActive ? " active" : ""}`
+              }
+            >
+              Post
+            </NavLink>
           </li>
         )}
 
         <li>
-          <NavLink to="/about">About</NavLink>
+          <NavLink
+            to="/about"
+            className={({ isActive }) =>
+              `nav-link${isActive ? " active" : ""}`
+            }
+          >
+            About
+          </NavLink>
         </li>
 
-        {/* Only Admins can see the Admin Dashboard */}
         {isAdmin && (
           <li>
-            <NavLink to="/admin">Admin</NavLink>
+            <NavLink
+              to="/admin"
+              className={({ isActive }) =>
+                `nav-link${isActive ? " active" : ""}`
+              }
+            >
+              Admin
+            </NavLink>
           </li>
         )}
 
-        <li>
-          <button type="button" onClick={handleLogout}>
+        <li className="nav-logout-item">
+          <button
+            type="button"
+            className="nav-logout"
+            onClick={handleLogout}
+          >
             Log Out
           </button>
         </li>

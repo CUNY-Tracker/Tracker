@@ -2,14 +2,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
+import "./Post.css";
 
-// Page for sharing and managing internship opportunities
 const Post = () => {
-  // AWS Cognito authentication
   const auth = useAuth();
   const accessToken = auth.user?.access_token;
 
-  // Internship form states
+  // Internship form
   const [company, setCompany] = useState("");
   const [newRole, setNewRole] = useState("");
   const [postedBy, setPostedBy] = useState("");
@@ -21,18 +20,16 @@ const Post = () => {
   const [postMessage, setPostMessage] = useState("");
   const [postStatus, setPostStatus] = useState("");
 
-  // My Listings states
+  // My Listings
   const [myListings, setMyListings] = useState([]);
   const [loadingListings, setLoadingListings] = useState(false);
   const [listingsError, setListingsError] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
 
-  // Check whether an application link is valid
   const isValidUrl = (value) => {
     try {
       const url = new URL(value);
-
       return (
         url.protocol === "http:" ||
         url.protocol === "https:"
@@ -42,18 +39,33 @@ const Post = () => {
     }
   };
 
-  // Get today's date in YYYY-MM-DD format
   const getToday = () => {
     const today = new Date();
-
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, "0");
     const day = String(today.getDate()).padStart(2, "0");
-
     return `${year}-${month}-${day}`;
   };
 
-  // Load internships belonging to this Poster
+  const formatDeadline = (value) => {
+    if (!value) return "No deadline";
+
+    const date = new Date(
+      `${String(value).slice(0, 10)}T12:00:00`
+    );
+
+    if (Number.isNaN(date.getTime())) {
+      return value;
+    }
+
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  // Load internships belonging to this poster
   const loadMyListings = async () => {
     if (!accessToken) return;
 
@@ -88,7 +100,7 @@ const Post = () => {
     }
   };
 
-  // Load My Listings when the page opens
+  // Load listings when the page opens
   useEffect(() => {
     if (!accessToken) return;
 
@@ -140,7 +152,6 @@ const Post = () => {
     };
   }, [accessToken]);
 
-  // Reset all form fields
   const resetForm = () => {
     setCompany("");
     setNewRole("");
@@ -151,7 +162,6 @@ const Post = () => {
     setEditingId(null);
   };
 
-  // Clear the form and submission messages
   const clearForm = () => {
     if (posting) return;
 
@@ -160,7 +170,7 @@ const Post = () => {
     setPostStatus("");
   };
 
-  // Load a listing into the form for editing
+  // Load listing into form for editing
   const editListing = (job) => {
     if (posting) return;
 
@@ -168,7 +178,11 @@ const Post = () => {
     setCompany(job.company || "");
     setNewRole(job.role || "");
     setPostedBy(job.postedBy || "");
-    setDeadline(job.deadline || "");
+    setDeadline(
+      job.deadline
+        ? String(job.deadline).slice(0, 10)
+        : ""
+    );
     setDescription(job.description || "");
     setApplicationLink(job.applicationLink || "");
 
@@ -181,7 +195,7 @@ const Post = () => {
     });
   };
 
-  // Create a new internship or update an existing one
+  // Create or update internship
   const postInternship = async (event) => {
     event.preventDefault();
 
@@ -192,7 +206,9 @@ const Post = () => {
 
     if (!accessToken) {
       setPostStatus("error");
-      setPostMessage("Please log in to manage internships.");
+      setPostMessage(
+        "Please log in to manage internships."
+      );
       return;
     }
 
@@ -266,9 +282,7 @@ const Post = () => {
 
       if (response.status === 400) {
         setPostStatus("error");
-        setPostMessage(
-          "Invalid internship information."
-        );
+        setPostMessage("Invalid internship information.");
         return;
       }
 
@@ -296,12 +310,9 @@ const Post = () => {
       );
 
       resetForm();
-
-      // Refresh My Listings after creating or editing
       await loadMyListings();
     } catch (err) {
       console.error("Post error:", err);
-
       setPostStatus("error");
       setPostMessage(
         "Network error. Please check your connection."
@@ -311,7 +322,7 @@ const Post = () => {
     }
   };
 
-  // Delete an internship owned by this Poster
+  // Delete an internship
   const deleteListing = async (job) => {
     if (posting || deletingId !== null) return;
 
@@ -341,7 +352,6 @@ const Post = () => {
         throw new Error("Unable to delete internship");
       }
 
-      // If the deleted listing was being edited, clear the form
       if (editingId === job.id) {
         resetForm();
       }
@@ -351,7 +361,6 @@ const Post = () => {
         "Internship deleted successfully!"
       );
 
-      // Refresh My Listings after deleting
       await loadMyListings();
     } catch (err) {
       console.error("Delete error:", err);
@@ -364,292 +373,374 @@ const Post = () => {
   };
 
   return (
-    <main>
-      <section className="post-section">
-        <h2>
+    <main className="post-page">
+      <header className="post-hero">
+        <h1>
           {editingId !== null
             ? "Edit Internship Opportunity"
             : "Share an Internship Opportunity"}
-        </h2>
-
+        </h1>
         <p>
           {editingId !== null
             ? "Update the details of your internship listing."
             : "Found an internship opportunity? Share it with other students!"}
         </p>
+      </header>
 
-        <br />
-        <br />
+      <section className="post-form-card">
+        <div className="post-card-heading">
+          <div>
+            <h2>
+              {editingId !== null
+                ? "Edit internship details"
+                : "Internship details"}
+            </h2>
+            <p>
+              Fill in the information below to share
+              this opportunity.
+            </p>
+          </div>
+          <span className="post-required-note">
+            * Required fields
+          </span>
+        </div>
 
         <form
           className="post-form"
           onSubmit={postInternship}
         >
-          {/* Required internship information */}
-          <label htmlFor="company">
-            Company Name
-          </label>
+          <div className="post-form-grid">
+            <div className="post-field">
+              <label htmlFor="company">
+                Company Name <span>*</span>
+              </label>
+              <input
+                id="company"
+                type="text"
+                placeholder="e.g. Google"
+                value={company}
+                onChange={(event) =>
+                  setCompany(event.target.value)
+                }
+                disabled={posting}
+                required
+              />
+            </div>
 
-          <input
-            id="company"
-            type="text"
-            placeholder="Company Name"
-            value={company}
-            onChange={(event) =>
-              setCompany(event.target.value)
-            }
-            disabled={posting}
-            required
-          />
+            <div className="post-field">
+              <label htmlFor="role">
+                Job Title <span>*</span>
+              </label>
+              <input
+                id="role"
+                type="text"
+                placeholder="e.g. Software Engineer Intern"
+                value={newRole}
+                onChange={(event) =>
+                  setNewRole(event.target.value)
+                }
+                disabled={posting}
+                required
+              />
+            </div>
 
-          <br />
-          <br />
+            <div className="post-field">
+              <label htmlFor="postedBy">
+                Poster <span className="post-optional">
+                  (optional)
+                </span>
+              </label>
+              <input
+                id="postedBy"
+                type="text"
+                placeholder="Your name"
+                value={postedBy}
+                onChange={(event) =>
+                  setPostedBy(event.target.value)
+                }
+                disabled={posting}
+              />
+            </div>
 
-          <label htmlFor="role">
-            Job Title
-          </label>
+            <div className="post-field">
+              <label htmlFor="deadline">
+                Application Deadline
+                <span className="post-optional">
+                  (optional)
+                </span>
+              </label>
+              <input
+                id="deadline"
+                type="date"
+                min={
+                  editingId !== null
+                    ? undefined
+                    : getToday()
+                }
+                value={deadline}
+                onChange={(event) =>
+                  setDeadline(event.target.value)
+                }
+                disabled={posting}
+              />
+            </div>
 
-          <input
-            id="role"
-            type="text"
-            placeholder="Job Title"
-            value={newRole}
-            onChange={(event) =>
-              setNewRole(event.target.value)
-            }
-            disabled={posting}
-            required
-          />
+            <div className="post-field post-field-full">
+              <label htmlFor="description">
+                Job Description
+                <span className="post-optional">
+                  (optional)
+                </span>
+              </label>
+              <textarea
+                id="description"
+                placeholder="Describe the internship, responsibilities, qualifications, or anything students should know..."
+                value={description}
+                onChange={(event) =>
+                  setDescription(event.target.value)
+                }
+                disabled={posting}
+                rows={5}
+              />
+            </div>
 
-          <br />
-          <br />
+            <div className="post-field post-field-full">
+              <label htmlFor="applicationLink">
+                Application Link
+                <span className="post-optional">
+                  (optional)
+                </span>
+              </label>
+              <input
+                id="applicationLink"
+                type="url"
+                placeholder="https://example.com/careers"
+                value={applicationLink}
+                onChange={(event) =>
+                  setApplicationLink(event.target.value)
+                }
+                disabled={posting}
+              />
+            </div>
+          </div>
 
-          {/* Optional internship information */}
-          <label htmlFor="postedBy">
-            Poster (optional)
-          </label>
+          <div className="post-form-footer">
+            <button
+              type="button"
+              className="post-btn post-btn-secondary"
+              onClick={clearForm}
+              disabled={posting}
+            >
+              {editingId !== null
+                ? "Cancel Editing"
+                : "Clear Form"}
+            </button>
 
-          <input
-            id="postedBy"
-            type="text"
-            placeholder="Your Name"
-            value={postedBy}
-            onChange={(event) =>
-              setPostedBy(event.target.value)
-            }
-            disabled={posting}
-          />
-
-          <br />
-          <br />
-
-          <label htmlFor="deadline">
-            Application Deadline
-          </label>
-
-          <input
-            id="deadline"
-            type="date"
-            min={editingId !== null ? undefined : getToday()}
-            value={deadline}
-            onChange={(event) =>
-              setDeadline(event.target.value)
-            }
-            disabled={posting}
-          />
-
-          <br />
-          <br />
-
-          <label htmlFor="description">
-            Job Description (optional)
-          </label>
-
-          <input
-            id="description"
-            type="text"
-            placeholder="Job Description"
-            value={description}
-            onChange={(event) =>
-              setDescription(event.target.value)
-            }
-            disabled={posting}
-          />
-
-          <br />
-          <br />
-
-          <label htmlFor="applicationLink">
-            Application Link (optional)
-          </label>
-
-          <input
-            id="applicationLink"
-            type="url"
-            placeholder="https://example.com"
-            value={applicationLink}
-            onChange={(event) =>
-              setApplicationLink(event.target.value)
-            }
-            disabled={posting}
-          />
-
-          {/* Submit or update internship */}
-          <button
-            type="submit"
-            disabled={
-              posting ||
-              !company.trim() ||
-              !newRole.trim()
-            }
-          >
-            {posting
-              ? "Saving..."
-              : editingId !== null
-                ? "Update Internship"
-                : "Submit Internship"}
-          </button>
-
-          {/* Clear form or cancel editing */}
-          <button
-            type="button"
-            onClick={clearForm}
-            disabled={posting}
-          >
-            {editingId !== null
-              ? "Cancel Editing"
-              : "Clear Form"}
-          </button>
+            <button
+              type="submit"
+              className="post-btn post-btn-primary"
+              disabled={
+                posting ||
+                !company.trim() ||
+                !newRole.trim()
+              }
+            >
+              {posting
+                ? "Saving..."
+                : editingId !== null
+                  ? "Update Internship"
+                  : "Submit Internship"}
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
         </form>
 
-        {/* Submission result */}
         {postMessage && (
-          <p
+          <div
+            className={`post-feedback ${
+              postStatus === "success"
+                ? "post-feedback-success"
+                : "post-feedback-error"
+            }`}
             role={
               postStatus === "error"
                 ? "alert"
                 : "status"
             }
-            style={{
-              color:
-                postStatus === "success"
-                  ? "green"
-                  : "red",
-            }}
           >
             {postMessage}
-          </p>
-        )}
 
-        {/* Explore link after successful action */}
-        {postStatus === "success" && (
-          <Link to="/explore">
-            View Internships
-          </Link>
+            {postStatus === "success" && (
+              <Link to="/explore">
+                View Internships →
+              </Link>
+            )}
+          </div>
         )}
       </section>
 
-      {/* My Listings section */}
-      <section className="post-section">
-        <h2>My Listings</h2>
+      <section className="post-listings-section">
+        <div className="post-listings-heading">
+          <div>
+            <h2>My Listings</h2>
+            <p>
+              View, edit, or delete the internships
+              you've shared.
+            </p>
+          </div>
 
-        <p>
-          View, edit, or delete the internships
-          you've shared.
-        </p>
+          <span className="post-listings-count">
+            {myListings.length}{" "}
+            {myListings.length === 1
+              ? "listing"
+              : "listings"}
+          </span>
+        </div>
 
         {loadingListings && (
-          <p>Loading your internships...</p>
+          <div className="post-listings-message">
+            Loading your internships...
+          </div>
         )}
 
         {listingsError && (
-          <p role="alert" style={{ color: "red" }}>
-            {listingsError}
-          </p>
+          <div
+            className="post-listings-message post-listings-error"
+            role="alert"
+          >
+            <p>{listingsError}</p>
+            <button
+              type="button"
+              className="post-btn post-btn-secondary"
+              onClick={loadMyListings}
+            >
+              Retry
+            </button>
+          </div>
         )}
 
         {!loadingListings &&
           !listingsError &&
           myListings.length === 0 && (
-            <p>
-              You haven't posted any internships yet.
-            </p>
+            <div className="post-empty">
+              <div className="post-empty-icon">
+                <svg
+                  width="27"
+                  height="27"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect
+                    x="4"
+                    y="3"
+                    width="16"
+                    height="18"
+                    rx="2"
+                  />
+                  <path d="M8 8h8M8 12h8M8 16h5" />
+                </svg>
+              </div>
+              <h3>No internships posted yet</h3>
+              <p>
+                Once you share an internship,
+                it will appear here.
+              </p>
+            </div>
           )}
 
         {!loadingListings &&
-          myListings.map((job) => (
-            <div
-              key={job.id}
-              className="tk-card"
-              style={{ marginTop: "20px" }}
-            >
-              <h3>{job.role}</h3>
-
-              <p>
-                <strong>Company:</strong>{" "}
-                {job.company}
-              </p>
-
-              <p>
-                <strong>Posted by:</strong>{" "}
-                {job.postedBy || "student"}
-              </p>
-
-              {job.deadline && (
-                <p>
-                  <strong>Deadline:</strong>{" "}
-                  {job.deadline}
-                </p>
-              )}
-
-              {job.description && (
-                <p>
-                  <strong>Description:</strong>{" "}
-                  {job.description}
-                </p>
-              )}
-
-              {job.applicationLink && (
-                <p>
-                  <a
-                    href={job.applicationLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Application Link
-                  </a>
-                </p>
-              )}
-
-              <div className="tk-actions">
-                <button
-                  type="button"
-                  className="tk-btn tk-btn-outline"
-                  onClick={() => editListing(job)}
-                  disabled={
-                    posting ||
-                    deletingId !== null
-                  }
+          myListings.length > 0 && (
+            <div className="post-listings">
+              {myListings.map((job) => (
+                <article
+                  key={job.id}
+                  className="post-listing-card"
                 >
-                  Edit
-                </button>
+                  <div className="post-listing-top">
+                    <div className="post-listing-logo">
+                      {job.company
+                        ? job.company.charAt(0).toUpperCase()
+                        : "I"}
+                    </div>
 
-                <button
-                  type="button"
-                  className="tk-btn tk-btn-dark"
-                  onClick={() => deleteListing(job)}
-                  disabled={
-                    posting ||
-                    deletingId !== null
-                  }
-                >
-                  {deletingId === job.id
-                    ? "Deleting..."
-                    : "Delete"}
-                </button>
-              </div>
+                    <div className="post-listing-info">
+                      <h3>{job.role}</h3>
+                      <p>{job.company}</p>
+                    </div>
+
+                    <span className="post-listing-badge">
+                      Internship
+                    </span>
+                  </div>
+
+                  <div className="post-listing-meta">
+                    <span>
+                      Posted by:{" "}
+                      {job.postedBy || "student"}
+                    </span>
+
+                    {job.deadline && (
+                      <span>
+                        Deadline:{" "}
+                        {formatDeadline(job.deadline)}
+                      </span>
+                    )}
+                  </div>
+
+                  {job.description && (
+                    <p className="post-listing-description">
+                      {job.description}
+                    </p>
+                  )}
+
+                  {job.applicationLink &&
+                    isValidUrl(job.applicationLink) && (
+                      <a
+                        className="post-listing-link"
+                        href={job.applicationLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Application Link ↗
+                      </a>
+                    )}
+
+                  <div className="post-listing-actions">
+                    <button
+                      type="button"
+                      className="post-btn post-btn-secondary"
+                      onClick={() => editListing(job)}
+                      disabled={
+                        posting ||
+                        deletingId !== null
+                      }
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      className="post-btn post-btn-delete"
+                      onClick={() => deleteListing(job)}
+                      disabled={
+                        posting ||
+                        deletingId !== null
+                      }
+                    >
+                      {deletingId === job.id
+                        ? "Deleting..."
+                        : "Delete"}
+                    </button>
+                  </div>
+                </article>
+              ))}
             </div>
-          ))}
+          )}
       </section>
     </main>
   );
