@@ -1,84 +1,232 @@
-import { useState } from "react";
-import invertlogo from "../assets/trackers_inverted_logo.png";
 
-// Page for sharing internship opportunities
-const Post = () => {
-  // Post internship states
-  const [company, setCompany] = useState("");
-  const [newRole, setNewRole] = useState("");
-  const [postedBy, setPostedBy] = useState("");
-  const [deadline, setDeadline] = useState("");
-  const [description, setDescription] = useState("");
-  const [applicationLink, setApplicationLink] = useState("");
-  const [posting, setPosting] = useState(false);
-  const [postMessage, setPostMessage] = useState("");
+import { useEffect, useRef } from "react";
+import "./About.css";
 
-  // Submit a new internship to the backend
-  const postInternship = async (event) => {
-    event.preventDefault();
+const teamMembers = [
+  { name: "Sasha", initial: "S" },
+  { name: "Mariia", initial: "M" },
+  { name: "Zhiling", initial: "Z" },
+  { name: "Alexander", initial: "A" },
+];
 
-    if (!company.trim() || !newRole.trim() || posting) return;
+function AnimatedWords({ children }) {
+  return (
+    <span className="trackers-about-fill">
+      {children.trim().split(/\s+/).map((word, index) => (
+        <span className="trackers-about-word" key={index}>
+          {word}{" "}
+        </span>
+      ))}
+    </span>
+  );
+}
 
-    setPosting(true);
-    setPostMessage("");
+export default function About() {
+  const pageRef = useRef(null);
 
-    try {
-      const response = await fetch("/api/jobs", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          company: company.trim(),
-          role: newRole.trim(),
-          postedBy: postedBy.trim() || "student",
-          deadline: deadline || null,
-          description: description.trim() || null,
-          applicationLink: applicationLink.trim() || null,
-        }),
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!page) return;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (reducedMotion) {
+      page.classList.add("trackers-about-reduced");
+      return;
+    }
+
+    let frame = null;
+    let teamAnimationStarted = false;
+    const teamTimers = [];
+
+    const update = () => {
+      const viewportHeight = window.innerHeight;
+
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - viewportHeight
+      );
+
+      const atBottom = window.scrollY >= maxScroll - 4;
+
+      // Reveal mission and team text as they enter the screen.
+      page.querySelectorAll(".trackers-about-rise").forEach((element) => {
+        if (element.getBoundingClientRect().top < viewportHeight - 60) {
+          element.classList.add("is-visible");
+        }
       });
 
-      if (!response.ok) {
-        throw new Error("Failed to post internship");
+      // Fill words progressively while scrolling.
+      page.querySelectorAll(".trackers-about-fill").forEach((element) => {
+        const rect = element.getBoundingClientRect();
+
+        const start = viewportHeight * 0.95;
+        const finish = viewportHeight * 0.65;
+
+        const progress = Math.max(
+          0,
+          Math.min(1, (start - rect.top) / (start - finish))
+        );
+
+        const words = element.querySelectorAll(".trackers-about-word");
+
+        const count = Math.ceil(
+          (atBottom ? 1 : progress) * words.length
+        );
+
+        words.forEach((word, index) => {
+          word.classList.toggle("is-filled", index < count);
+        });
+      });
+
+      // Trigger developer cards only when the cards themselves
+      // are clearly inside the viewport.
+      const grid = page.querySelector(".trackers-about-team-grid");
+
+      if (grid && !teamAnimationStarted) {
+        const rect = grid.getBoundingClientRect();
+
+        const visibleHeight = Math.max(
+          0,
+          Math.min(rect.bottom, viewportHeight) -
+            Math.max(rect.top, 0)
+        );
+
+        const visibleFraction =
+          rect.height > 0 ? visibleHeight / rect.height : 0;
+
+        if (visibleFraction >= 0.35 || atBottom) {
+          teamAnimationStarted = true;
+
+          grid.querySelectorAll(".trackers-about-card").forEach(
+            (card, index) => {
+              const timer = window.setTimeout(() => {
+                card.classList.add("is-visible");
+              }, index * 180);
+
+              teamTimers.push(timer);
+            }
+          );
+        }
       }
 
-      setPostMessage("Internship posted successfully!");
+      frame = null;
+    };
 
-      // Clear the form after submission
-      setCompany("");
-      setNewRole("");
-      setPostedBy("");
-      setDeadline("");
-      setDescription("");
-      setApplicationLink("");
-    } catch (err) {
-      console.error("Post error:", err);
-      setPostMessage("Failed to post internship. Please try again.");
-    } finally {
-      setPosting(false);
-    }
-  };
+    const scheduleUpdate = () => {
+      if (frame === null) {
+        frame = requestAnimationFrame(update);
+      }
+    };
 
-return (
-  <main>
+    window.addEventListener("scroll", scheduleUpdate, {
+      passive: true,
+    });
+
+    window.addEventListener("resize", scheduleUpdate);
+
+    update();
+
+    return () => {
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+      }
+
+      teamTimers.forEach((timer) => clearTimeout(timer));
+    };
+  }, []);
+
+  return (
+    <main className="trackers-about" ref={pageRef}>
+      {/* INTRODUCTION */}
+      <section className="trackers-about-hero">
+        <div className="trackers-about-hero-content">
+          <div className="trackers-about-intro">
+            <h1>
+              CUNY students deserve a chance to show off their skills.
+            </h1>
+
+            <p>
+              Trackers helps CUNY students discover and share internship
+              opportunities with one another.
+            </p>
+          </div>
+
+          <div className="trackers-about-logo" aria-label="Trackers">
+            <span aria-hidden="true">T</span>
+          </div>
+        </div>
+      </section>
+
+      {/* MISSION */}
+      <section className="trackers-about-mission">
+        <div className="trackers-about-section-content trackers-about-rise">
+          <div className="trackers-about-label">OUR MISSION</div>
+
           <h2>
-            CUNY students deserve a chance to show off their skills.
+            <AnimatedWords>
+              Opportunity should be easier to find.
+            </AnimatedWords>
           </h2>
-          <br/>
-          <h2 className="about-text">
-            At Tracker, we understand that it is incredibly difficult for CUNY <br/>
-            students to gain hands-on experience in industries that they're  <br/> 
-            passionate in. That's why we have created a platform that allows <br/>
-            students to view opportunities posted by other students. <br/><br/>
-            We believe that by sharing these opportunities, we can help each other grow and succeed. <br/>
-          </h2>
-          <br/>
-          <img className="logo" src={invertlogo} alt="Tracker logo" />
-          <br/>
-          <h1>Meet the Team!</h1>
-          <br/>
-  </main>
-);
-};
 
-export default Post;
+          <p>
+            <AnimatedWords>
+              At Trackers, we understand how difficult it can be for CUNY
+              students to gain hands-on experience in industries they're
+              passionate about.
+            </AnimatedWords>
+          </p>
+
+          <p>
+            <AnimatedWords>
+              That's why we created a platform where students can discover
+              opportunities shared by other students. We believe that by
+              sharing these opportunities, we can help each other grow and
+              succeed.
+            </AnimatedWords>
+          </p>
+        </div>
+      </section>
+
+      {/* MEET THE TEAM */}
+      <section className="trackers-about-team">
+        <div className="trackers-about-section-content trackers-about-rise">
+          <div className="trackers-about-label">
+            THE PEOPLE BEHIND TRACKERS
+          </div>
+
+          <h2>
+            <AnimatedWords>Meet the Team</AnimatedWords>
+          </h2>
+
+          <p>
+            <AnimatedWords>
+              Meet the developers behind Trackers.
+            </AnimatedWords>
+          </p>
+
+          <div className="trackers-about-team-grid">
+            {teamMembers.map((member) => (
+              <article
+                className="trackers-about-card"
+                key={member.name}
+              >
+                <div className="trackers-about-avatar">
+                  {member.initial}
+                </div>
+
+                <h3>{member.name}</h3>
+                <p>Developer</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

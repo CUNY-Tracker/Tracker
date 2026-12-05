@@ -1,0 +1,352 @@
+
+.trackers-about {
+  background: #f8f7f3;
+  color: #222936;
+  width: 100%;
+  min-height: 100vh;
+  font-family: inherit;
+  text-align: left;
+  overflow-x: clip;
+}
+
+.trackers-about * {
+  box-sizing: border-box;
+}
+
+/* INTRODUCTION */
+
+.trackers-about .trackers-about-hero {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 85svh;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.trackers-about .trackers-about-hero-content {
+  width: min(100% - 80px, 1300px);
+  margin: 0 auto;
+  padding-top: clamp(75px, 12vh, 125px);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: center;
+  gap: 45px;
+}
+
+.trackers-about .trackers-about-intro {
+  display: block;
+  width: 100%;
+  max-width: 730px;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  text-align: left;
+}
+
+.trackers-about .trackers-about-intro h1 {
+  display: block;
+  margin: 0 0 44px;
+  padding: 0;
+  width: 100%;
+
+  font-family: inherit;
+  font-size: clamp(38px, 4vw, 65px);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.045em;
+  text-align: left;
+  color: #222936;
+
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.trackers-about .trackers-about-intro p {
+  display: block;
+  width: 100%;
+  max-width: 650px;
+  margin: 0;
+  padding: 0;
+
+  font-family: inherit;
+  font-size: clamp(16px, 1.3vw, 20px);
+  font-weight: 400;
+  line-height: 1.85;
+  text-align: left;
+  color: #747c89;
+
+  opacity: 1;
+  visibility: visible;
+}
+
+/* FLOATING SERIF T */
+
+.trackers-about .trackers-about-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  background: transparent;
+  opacity: 1;
+  visibility: visible;
+}
+
+.trackers-about .trackers-about-logo span {
+  display: inline-block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(155px, 19vw, 240px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -15px;
+
+  background: linear-gradient(145deg, #1d1d1d 25%, #b7b7b7 90%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  animation:
+    trackersTEnter 1.5s cubic-bezier(.18,.8,.2,1) both,
+    trackersTFloat 5s ease-in-out 1.5s infinite;
+}
+
+@keyframes trackersTEnter {
+  from {
+    opacity: 0;
+    transform: translateY(48px) scale(.92);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes trackersTFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+/* MISSION AND TEAM */
+
+.trackers-about .trackers-about-mission {
+  width: 100%;
+  padding: 45px 0 85px;
+  background: transparent;
+}
+
+.trackers-about .trackers-about-team {
+  width: 100%;
+  padding: 25px 0 95px;
+  background: transparent;
+}
+
+.trackers-about .trackers-about-section-content {
+  width: min(100% - 80px, 1300px);
+  margin: 0 auto;
+  text-align: left;
+}
+
+.trackers-about .trackers-about-label {
+  margin-bottom: 18px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.3px;
+  text-align: left;
+  color: #8a7b6a;
+}
+
+.trackers-about .trackers-about-section-content h2 {
+  margin: 0 0 24px;
+  padding: 0;
+  max-width: 1050px;
+
+  font-family: inherit;
+  font-size: clamp(34px, 4vw, 58px);
+  font-weight: 600;
+  line-height: 1.17;
+  letter-spacing: -0.045em;
+  text-align: left;
+  color: #222936;
+}
+
+.trackers-about .trackers-about-section-content > p {
+  max-width: 750px;
+  margin: 0 0 18px;
+  padding: 0;
+
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.85;
+  text-align: left;
+  color: #747c89;
+}
+
+/* TEXT SCROLL ANIMATION */
+
+.trackers-about .trackers-about-rise {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.85s ease,
+    transform 0.85s ease;
+}
+
+.trackers-about .trackers-about-rise.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.trackers-about .trackers-about-word {
+  opacity: 0.13;
+  transition: opacity 0.15s linear;
+}
+
+.trackers-about .trackers-about-word.is-filled {
+  opacity: 1;
+}
+
+/* DEVELOPER CARDS — STAGGERED ANIMATION */
+
+.trackers-about .trackers-about-team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  margin-top: 28px;
+}
+
+.trackers-about .trackers-about-card {
+  padding: 27px 12px;
+  border: 1px solid #ebe9e5;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(55px) scale(0.96);
+
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s linear 0.8s;
+}
+
+.trackers-about .trackers-about-card.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s;
+}
+
+.trackers-about .trackers-about-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+
+  background: #ede9e2;
+  color: #514c46;
+  font-size: 25px;
+  font-weight: 600;
+}
+
+.trackers-about .trackers-about-card h3 {
+  margin: 0 0 5px;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  color: #222936;
+}
+
+.trackers-about .trackers-about-card p {
+  margin: 0;
+  font-family: inherit;
+  font-size: 12px;
+  text-align: center;
+  color: #7a818a;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .trackers-about .trackers-about-hero-content,
+  .trackers-about .trackers-about-section-content {
+    width: calc(100% - 40px);
+  }
+
+  .trackers-about .trackers-about-hero {
+    min-height: 85svh;
+  }
+
+  .trackers-about .trackers-about-hero-content {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-top: 60px;
+  }
+
+  .trackers-about .trackers-about-intro h1 {
+    font-size: clamp(34px, 8vw, 48px);
+    margin-bottom: 24px;
+  }
+
+  .trackers-about .trackers-about-logo {
+    min-height: 140px;
+  }
+
+  .trackers-about .trackers-about-logo span {
+    font-size: 130px;
+  }
+
+  .trackers-about .trackers-about-team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .trackers-about .trackers-about-card {
+    padding: 19px 8px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .trackers-about .trackers-about-logo span {
+    animation: none;
+  }
+
+  .trackers-about .trackers-about-rise,
+  .trackers-about .trackers-about-card {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+
+  .trackers-about .trackers-about-word {
+    opacity: 1;
+  }
+}
+
+.trackers-about.trackers-about-reduced .trackers-about-rise,
+.trackers-about.trackers-about-reduced .trackers-about-card,
+.trackers-about.trackers-about-reduced .trackers-about-word {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: none;
+}
