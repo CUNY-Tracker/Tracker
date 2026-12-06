@@ -142,6 +142,7 @@ jobs:
       - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: "1.14.6"
+          terraform_wrapper: false
 
       - name: Initialize
         run: terraform init
@@ -151,3 +152,23 @@ jobs:
 
       - name: Apply deployment plan
         run: terraform apply -input=false tfplan
+      
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build frontend
+        working-directory: frontend
+        env:
+          VITE_COGNITO_DOMAIN: ${{ vars.VITE_COGNITO_DOMAIN }}
+          VITE_COGNITO_CLIENT_ID: ${{ vars.VITE_COGNITO_CLIENT_ID }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Upload to S3 and refresh CloudFront
+        run: |
+          BUCKET=$(terraform output -raw bucket_name)
+          DIST_ID=$(terraform output -raw cloudfront_distribution_id)
+          aws s3 sync ../frontend/dist s3://$BUCKET --delete
+          aws cloudfront create-invalidation --distribution-id $DIST_ID --paths "/*"  
