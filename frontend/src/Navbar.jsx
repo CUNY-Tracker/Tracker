@@ -45,7 +45,7 @@ const Navbar = () => {
 
       logoutUrl.searchParams.set(
         "logout_uri",
-        "http://localhost:5173/"
+        window.location.origin + "/"
       );
 
       window.location.assign(logoutUrl.toString());

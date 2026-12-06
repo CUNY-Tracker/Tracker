@@ -11,7 +11,7 @@ const cognitoAuthConfig = {
   authority:
     "https://cognito-idp.us-east-2.amazonaws.com/us-east-2_0pRCSPATd",
   client_id: "1oebpjnmm9vbk0ieni45fk11fu",
-  redirect_uri: "http://localhost:5173/",
+  redirect_uri: window.location.origin + "/",
   response_type: "code",
   scope: "openid email profile",
 
