@@ -28,6 +28,9 @@ env:
   AWS_REGION: us-east-1
   TF_IN_AUTOMATION: "true"
   TF_INPUT: "false"
+  TF_VAR_turso_database_url: ${{ secrets.TF_VAR_TURSO_DATABASE_URL }}
+  TF_VAR_turso_auth_token: ${{ secrets.TF_VAR_TURSO_AUTH_TOKEN }}
+  TF_VAR_session_secret: ${{ secrets.TF_VAR_SESSION_SECRET }}
 
 jobs:
   validate:

@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "nodemon ./bin/www"
+    "start": "nodemon ./bin/www",
+    "prod": "node ./bin/www"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
