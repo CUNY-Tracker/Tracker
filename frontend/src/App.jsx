@@ -1,11 +1,4 @@
-
-import {
-  Routes,
-  Route,
-  Link,
-  Navigate,
-  useLocation,
-} from "react-router-dom";
+import { Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useAuth } from "react-oidc-context";
 
@@ -22,17 +15,14 @@ import CompanyLogo from "./CompanyLogo";
 import "./App.css";
 import "./Home.css";
 
-// ---------- Helpers ----------
-
+// Get user groups from the access token
 const getUserGroups = (auth) => {
   const token = auth.user?.access_token;
   if (!token) return [];
 
   try {
     const payload = token.split(".")[1];
-    const base64 = payload
-      .replace(/-/g, "+")
-      .replace(/_/g, "/");
+    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
 
     const decoded = JSON.parse(atob(base64));
 
@@ -44,33 +34,60 @@ const getUserGroups = (auth) => {
   }
 };
 
+// Convert IDs to strings and remove duplicates
+const normalizeIds = (ids) => {
+  if (!Array.isArray(ids)) return [];
+
+  return [
+    ...new Set(
+      ids
+        .filter((id) => typeof id === "string" || typeof id === "number")
+        .map(String)
+        .filter((id) => id.trim() !== ""),
+    ),
+  ];
+};
+
+// Read saved or tracked internships
 const loadIds = (key) => {
   if (!key) return [];
 
   try {
     const ids = JSON.parse(localStorage.getItem(key));
-    return Array.isArray(ids) ? ids : [];
+
+    return normalizeIds(ids);
   } catch {
     return [];
   }
 };
 
+// Store internship IDs
 const storeIds = (key, ids) => {
   if (!key) return;
 
   try {
-    localStorage.setItem(key, JSON.stringify(ids));
+    localStorage.setItem(key, JSON.stringify(normalizeIds(ids)));
   } catch {
     // Storage unavailable
   }
 };
 
-const FILTERS = [
-  "All",
-  "Saved",
-  "Tracked",
-  "Closing soon",
-];
+// Remove IDs that no longer exist in the backend
+const syncIds = (key, jobList) => {
+  if (!key) return [];
+
+  const ids = loadIds(key);
+
+  const validIds = new Set(jobList.map((job) => String(job.id)));
+
+  const updatedIds = ids.filter((id) => validIds.has(id));
+
+  storeIds(key, updatedIds);
+
+  return updatedIds;
+};
+
+const FILTERS = ["All", "Saved", "Tracked", "Closing soon"];
 
 const daysUntil = (deadline) => {
   if (!deadline) return null;
@@ -86,6 +103,7 @@ const daysUntil = (deadline) => {
 
 const isClosingSoon = (job) => {
   const days = daysUntil(job.deadline);
+
   return days !== null && days >= 0 && days <= 14;
 };
 
@@ -181,50 +199,57 @@ const FILTER_CONTENT = {
     title: "Recent internships",
     subtitle: "Opportunities shared by the community.",
     emptyTitle: "No internships available yet",
-    emptyText:
-      "New opportunities will appear here once they are posted.",
+    emptyText: "New opportunities will appear here once they are posted.",
   },
+
   Saved: {
     title: "Saved internships",
     subtitle: "Opportunities you bookmarked for later.",
     emptyTitle: "No saved internships yet",
-    emptyText:
-      "Internships you bookmark will appear here.",
+    emptyText: "Internships you bookmark will appear here.",
   },
+
   Tracked: {
     title: "Tracked applications",
     subtitle: "Keep up with the opportunities you're following.",
     emptyTitle: "You're not tracking any internships yet",
-    emptyText:
-      "Start tracking an internship to see it here.",
+    emptyText: "Start tracking an internship to see it here.",
   },
+
   "Closing soon": {
     title: "Closing soon",
     subtitle: "Internships with deadlines in the next 14 days.",
     emptyTitle: "No internships closing soon",
-    emptyText:
-      "There are no upcoming deadlines to display right now.",
+    emptyText: "There are no upcoming deadlines to display right now.",
   },
 };
 
-// ---------- Home ----------
-
 const Home = () => {
   const auth = useAuth();
+
   const accessToken = auth.user?.access_token;
 
   const groups = getUserGroups(auth);
+
   const isPoster = groups.includes("Poster");
 
   const userId = auth.user?.profile?.sub;
 
-  const savedKey = userId
-    ? `savedJobs:${userId}`
-    : null;
+  // Reset dashboard state when the user changes
+  return (
+    <HomeContent
+      key={userId || "guest"}
+      userId={userId}
+      accessToken={accessToken}
+      isPoster={isPoster}
+    />
+  );
+};
 
-  const trackedKey = userId
-    ? `trackedJobs:${userId}`
-    : null;
+const HomeContent = ({ userId, accessToken, isPoster }) => {
+  const savedKey = userId ? `savedJobs:${userId}` : null;
+
+  const trackedKey = userId ? `trackedJobs:${userId}` : null;
 
   const [role, setRole] = useState("");
   const [lastSearch, setLastSearch] = useState("");
@@ -234,41 +259,37 @@ const Home = () => {
   const [error, setError] = useState("");
 
   const [allJobs, setAllJobs] = useState([]);
-  const [recentError, setRecentError] = useState("");
-  const [recentLoading, setRecentLoading] = useState(true);
+  const [requestError, setRecentError] = useState("");
+  const [completedRequest, setCompletedRequest] = useState(null);
+
   const [reloadCount, setReloadCount] = useState(0);
 
   const [expandedJobId, setExpandedJobId] = useState(null);
+
   const [filter, setFilter] = useState("All");
 
-  const [savedIds, setSavedIds] = useState(
-    () => loadIds(savedKey)
-  );
+  const [savedIds, setSavedIds] = useState(() => loadIds(savedKey));
 
-  const [trackedIds, setTrackedIds] = useState(
-    () => loadIds(trackedKey)
-  );
+  const [trackedIds, setTrackedIds] = useState(() => loadIds(trackedKey));
 
-  useEffect(() => {
-    setSavedIds(loadIds(savedKey));
-    setTrackedIds(loadIds(trackedKey));
-  }, [savedKey, trackedKey]);
+  // Check whether the current request has finished
+  const recentLoading =
+    Boolean(accessToken) &&
+    (completedRequest?.token !== accessToken ||
+      completedRequest?.reloadCount !== reloadCount);
+
+  const recentError = recentLoading ? "" : requestError;
 
   // Load internships from backend
   useEffect(() => {
-    if (!accessToken) {
-      setRecentLoading(false);
-      return;
-    }
+    if (!accessToken) return;
 
-    let cancelled = false;
+    const controller = new AbortController();
 
     const fetchJobs = async () => {
-      setRecentLoading(true);
-      setRecentError("");
-
       try {
         const response = await fetch("/api/jobs", {
+          signal: controller.signal,
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
@@ -284,36 +305,41 @@ const Home = () => {
           throw new Error("Invalid response from backend");
         }
 
-        if (!cancelled) {
-          setAllJobs(data);
-          setRecentError("");
-        }
+        if (controller.signal.aborted) return;
+
+        setAllJobs(data);
+        setRecentError("");
+
+        // Sync IDs only after loading the complete job list
+        setSavedIds(syncIds(savedKey, data));
+        setTrackedIds(syncIds(trackedKey, data));
       } catch (err) {
-        if (!cancelled) {
-          console.error("Recent jobs error:", err);
-          setRecentError(
-            "Unable to load internships. Please try again."
-          );
-        }
+        if (controller.signal.aborted) return;
+
+        console.error("Recent jobs error:", err);
+
+        setRecentError("Unable to load internships. Please try again.");
       } finally {
-        if (!cancelled) {
-          setRecentLoading(false);
+        if (!controller.signal.aborted) {
+          setCompletedRequest({
+            token: accessToken,
+            reloadCount,
+          });
         }
       }
     };
 
     fetchJobs();
 
-    return () => {
-      cancelled = true;
-    };
-  }, [accessToken, reloadCount]);
+    return () => controller.abort();
+  }, [accessToken, reloadCount, savedKey, trackedKey]);
 
   // Search by internship title
   const search = async (event) => {
     event.preventDefault();
 
     const keyword = role.trim();
+
     if (!keyword || loading) return;
 
     setLoading(true);
@@ -322,14 +348,11 @@ const Home = () => {
     setJobs([]);
 
     try {
-      const response = await fetch(
-        "/api/jobs/" + encodeURIComponent(keyword),
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
+      const response = await fetch("/api/jobs/" + encodeURIComponent(keyword), {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
 
       if (!response.ok) {
         throw new Error("Failed to fetch jobs");
@@ -347,9 +370,8 @@ const Home = () => {
       setFilter("All");
     } catch (err) {
       console.error("Search error:", err);
-      setError(
-        "Unable to search internships. Please try again."
-      );
+
+      setError("Unable to search internships. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -365,26 +387,27 @@ const Home = () => {
   };
 
   const toggleJob = (jobId) => {
-    setExpandedJobId((previousId) =>
-      previousId === jobId ? null : jobId
-    );
+    setExpandedJobId((previousId) => (previousId === jobId ? null : jobId));
   };
 
-  const toggleId = (key, setIds) => (jobId) => {
+  // Save or remove an internship using string IDs
+  const toggleId = (key, ids, setIds) => (jobId) => {
     if (!key) return;
 
-    setIds((previous) => {
-      const next = previous.includes(jobId)
-        ? previous.filter((id) => id !== jobId)
-        : [...previous, jobId];
+    const id = String(jobId);
 
-      storeIds(key, next);
-      return next;
-    });
+    const next = ids.includes(id)
+      ? ids.filter((savedId) => savedId !== id)
+      : [...ids, id];
+
+    storeIds(key, next);
+
+    setIds(next);
   };
 
-  const toggleSaved = toggleId(savedKey, setSavedIds);
-  const toggleTracked = toggleId(trackedKey, setTrackedIds);
+  const toggleSaved = toggleId(savedKey, savedIds, setSavedIds);
+
+  const toggleTracked = toggleId(trackedKey, trackedIds, setTrackedIds);
 
   // Search results or recent internships
   const baseJobs = searched
@@ -394,12 +417,14 @@ const Home = () => {
       : allJobs;
 
   const visibleJobs = baseJobs.filter((job) => {
+    const id = String(job.id);
+
     if (filter === "Saved") {
-      return savedIds.includes(job.id);
+      return savedIds.includes(id);
     }
 
     if (filter === "Tracked") {
-      return trackedIds.includes(job.id);
+      return trackedIds.includes(id);
     }
 
     if (filter === "Closing soon") {
@@ -420,17 +445,26 @@ const Home = () => {
     : filterContent.subtitle;
 
   const showRecentError = Boolean(recentError) && !searched;
+
   const isBusy = loading || (recentLoading && !searched);
 
   const renderJobCard = (job) => {
+    const id = String(job.id);
+
     const isOpen = expandedJobId === job.id;
-    const isSaved = savedIds.includes(job.id);
-    const isTracked = trackedIds.includes(job.id);
+
+    const isSaved = savedIds.includes(id);
+
+    const isTracked = trackedIds.includes(id);
 
     return (
       <article className="tk-card" key={job.id}>
         <div className="tk-card-top">
-          <CompanyLogo className="tk-logo" company={job.company} link={job.applicationLink} />
+          <CompanyLogo
+            className="tk-logo"
+            company={job.company}
+            link={job.applicationLink}
+          />
 
           <div className="tk-card-info">
             <h3>{job.role}</h3>
@@ -439,22 +473,11 @@ const Home = () => {
 
           <button
             type="button"
-            className={
-              "tk-bookmark" +
-              (isSaved ? " is-active" : "")
-            }
+            className={"tk-bookmark" + (isSaved ? " is-active" : "")}
             onClick={() => toggleSaved(job.id)}
             aria-pressed={isSaved}
-            aria-label={
-              isSaved
-                ? "Remove from saved"
-                : "Save internship"
-            }
-            title={
-              isSaved
-                ? "Remove from saved"
-                : "Save internship"
-            }
+            aria-label={isSaved ? "Remove from saved" : "Save internship"}
+            title={isSaved ? "Remove from saved" : "Save internship"}
           >
             <BookmarkIcon />
           </button>
@@ -468,17 +491,14 @@ const Home = () => {
           </span>
 
           {isClosingSoon(job) && (
-            <span className="tk-tag tk-tag-urgent">
-              Closing soon
-            </span>
+            <span className="tk-tag tk-tag-urgent">Closing soon</span>
           )}
         </div>
 
         {isOpen && (
           <div className="tk-details">
             <p>
-              <strong>Description:</strong>{" "}
-              {job.description || "Not provided"}
+              <strong>Description:</strong> {job.description || "Not provided"}
             </p>
 
             {job.applicationLink && (
@@ -510,16 +530,11 @@ const Home = () => {
 
             <button
               type="button"
-              className={
-                "tk-btn tk-btn-dark" +
-                (isTracked ? " is-active" : "")
-              }
+              className={"tk-btn tk-btn-dark" + (isTracked ? " is-active" : "")}
               onClick={() => toggleTracked(job.id)}
               aria-pressed={isTracked}
             >
-              {isTracked
-                ? "✓ Tracking"
-                : "Track application"}
+              {isTracked ? "✓ Tracking" : "Track application"}
             </button>
           </div>
         </div>
@@ -532,24 +547,18 @@ const Home = () => {
       <div className="tk-page">
         {/* Dashboard heading */}
         <section className="tk-hero">
-          <p className="tk-eyebrow">
-            Your internship dashboard
-          </p>
+          <p className="tk-eyebrow">Your internship dashboard</p>
 
           <h1>Your Dashboard</h1>
 
           <p>
-            Keep track of your applications, upcoming interviews,
-            and next opportunities.
+            Keep track of your applications, upcoming interviews, and next
+            opportunities.
           </p>
         </section>
 
         {/* Search */}
-        <form
-          className="tk-search"
-          onSubmit={search}
-          role="search"
-        >
+        <form className="tk-search" onSubmit={search} role="search">
           <span className="tk-search-icon">
             <SearchIcon />
           </span>
@@ -559,15 +568,10 @@ const Home = () => {
             placeholder="Search internships by job title..."
             aria-label="Search internships by job title"
             value={role}
-            onChange={(event) =>
-              setRole(event.target.value)
-            }
+            onChange={(event) => setRole(event.target.value)}
           />
 
-          <button
-            type="submit"
-            disabled={loading || !role.trim()}
-          >
+          <button type="submit" disabled={loading || !role.trim()}>
             {loading ? "Searching..." : "Search"}
           </button>
         </form>
@@ -613,23 +617,16 @@ const Home = () => {
           <div className="tk-results-top">
             <div className="tk-list-header">
               <h2>{resultTitle}</h2>
-              <p className="tk-list-subtitle">
-                {resultSubtitle}
-              </p>
+
+              <p className="tk-list-subtitle">{resultSubtitle}</p>
             </div>
 
-            <div
-              className="tk-filters"
-              aria-label="Internship filters"
-            >
+            <div className="tk-filters" aria-label="Internship filters">
               {FILTERS.map((name) => (
                 <button
                   key={name}
                   type="button"
-                  className={
-                    "tk-chip" +
-                    (filter === name ? " is-active" : "")
-                  }
+                  className={"tk-chip" + (filter === name ? " is-active" : "")}
                   onClick={() => setFilter(name)}
                   aria-pressed={filter === name}
                 >
@@ -646,18 +643,12 @@ const Home = () => {
                 : showRecentError || error
                   ? "Results unavailable"
                   : `${visibleJobs.length} ${
-                      visibleJobs.length === 1
-                        ? "internship"
-                        : "internships"
+                      visibleJobs.length === 1 ? "internship" : "internships"
                     }`}
             </p>
 
             {searched ? (
-              <button
-                type="button"
-                className="tk-link"
-                onClick={clearSearch}
-              >
+              <button type="button" className="tk-link" onClick={clearSearch}>
                 ← Back to recent
               </button>
             ) : filter === "All" ? (
@@ -676,14 +667,13 @@ const Home = () => {
           {showRecentError && (
             <div className="tk-empty" role="alert">
               <h3>Couldn't load internships</h3>
+
               <p>{recentError}</p>
 
               <button
                 type="button"
                 className="tk-btn tk-btn-outline tk-retry"
-                onClick={() =>
-                  setReloadCount((count) => count + 1)
-                }
+                onClick={() => setReloadCount((count) => count + 1)}
               >
                 Try again
               </button>
@@ -715,14 +705,9 @@ const Home = () => {
               </div>
             )}
 
-          {!isBusy &&
-            !showRecentError &&
-            !error &&
-            visibleJobs.length > 0 && (
-              <div className="tk-list">
-                {visibleJobs.map(renderJobCard)}
-              </div>
-            )}
+          {!isBusy && !showRecentError && !error && visibleJobs.length > 0 && (
+            <div className="tk-list">{visibleJobs.map(renderJobCard)}</div>
+          )}
         </section>
 
         {/* Posting section: Posters only */}
@@ -730,15 +715,11 @@ const Home = () => {
           <section className="tk-post">
             <div>
               <h2>Found an opportunity?</h2>
-              <p>
-                Share it with other students!
-              </p>
+
+              <p>Share it with other students!</p>
             </div>
 
-            <Link
-              to="/post"
-              className="tk-btn tk-btn-dark"
-            >
+            <Link to="/post" className="tk-btn tk-btn-dark">
               + Post Internship
             </Link>
           </section>
@@ -747,8 +728,6 @@ const Home = () => {
     </main>
   );
 };
-
-// ---------- Shared layout ----------
 
 const TrackersLayout = ({ children }) => {
   return (
@@ -761,8 +740,6 @@ const TrackersLayout = ({ children }) => {
     </div>
   );
 };
-
-// ---------- Protected routes ----------
 
 const ProtectedRoute = ({
   children,
@@ -777,13 +754,7 @@ const ProtectedRoute = ({
   }
 
   if (!auth.isAuthenticated) {
-    return (
-      <Navigate
-        to="/login"
-        state={{ from: location.pathname }}
-        replace
-      />
-    );
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
   const groups = getUserGroups(auth);
@@ -799,13 +770,13 @@ const ProtectedRoute = ({
   return children;
 };
 
-// ---------- Application routes ----------
-
 const App = () => {
   return (
     <Routes>
       <Route path="/" element={<Welcome />} />
+
       <Route path="/login" element={<Login />} />
+
       <Route path="/register" element={<Register />} />
 
       <Route

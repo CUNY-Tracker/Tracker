@@ -60,37 +60,65 @@ function CalendarIcon() {
   );
 }
 
-// Saved internships and page size
 const SAVED_KEY = "savedJobs";
 const PAGE_SIZE = 10;
 
 // Get the saved key for the current user
-const getSavedKey = (userId) => `${SAVED_KEY}:${userId || "guest"}`;
+const getSavedKey = (userId) => (userId ? `${SAVED_KEY}:${userId}` : null);
+
+// Convert IDs to strings and remove duplicates
+const normalizeIds = (ids) => {
+  if (!Array.isArray(ids)) return [];
+
+  return [
+    ...new Set(
+      ids
+        .filter((id) => typeof id === "string" || typeof id === "number")
+        .map(String)
+        .filter((id) => id.trim() !== ""),
+    ),
+  ];
+};
 
 // Read saved internships from local storage
 const readSavedIds = (userId) => {
-  try {
-    const stored = JSON.parse(
-      localStorage.getItem(getSavedKey(userId)) || "[]",
-    );
+  const key = getSavedKey(userId);
 
-    return Array.isArray(stored) ? stored : [];
+  if (!key) return [];
+
+  try {
+    const stored = JSON.parse(localStorage.getItem(key) || "[]");
+
+    return normalizeIds(stored);
   } catch {
     return [];
   }
 };
 
+// Store saved internship IDs
+const storeSavedIds = (userId, ids) => {
+  const key = getSavedKey(userId);
+
+  if (!key) return;
+
+  try {
+    localStorage.setItem(key, JSON.stringify(normalizeIds(ids)));
+  } catch {
+    // Storage unavailable
+  }
+};
+
 // Remove saved internships that no longer exist
 const syncSavedIds = (userId, jobList) => {
+  if (!userId) return [];
+
   const savedIds = readSavedIds(userId);
 
   const validJobIds = new Set(jobList.map((job) => String(job.id)));
 
-  const updatedIds = savedIds.filter((id) => validJobIds.has(String(id)));
+  const updatedIds = savedIds.filter((id) => validJobIds.has(id));
 
-  if (updatedIds.length !== savedIds.length) {
-    localStorage.setItem(getSavedKey(userId), JSON.stringify(updatedIds));
-  }
+  storeSavedIds(userId, updatedIds);
 
   return updatedIds;
 };
@@ -116,12 +144,15 @@ const Explore = () => {
   const auth = useAuth();
   const accessToken = auth.user?.access_token;
 
-  const userId =
-    auth.user?.profile?.sub || auth.user?.profile?.email || "guest";
+  const userId = auth.user?.profile?.sub;
 
   // Reset page state when the user changes
   return (
-    <ExploreContent key={userId} userId={userId} accessToken={accessToken} />
+    <ExploreContent
+      key={userId || "guest"}
+      userId={userId}
+      accessToken={accessToken}
+    />
   );
 };
 
@@ -138,17 +169,13 @@ const ExploreContent = ({ userId, accessToken }) => {
   const [requestError, setAllJobsError] = useState("");
   const [completedRequest, setCompletedRequest] = useState(null);
 
-  // Expanded card state
   const [expandedJobId, setExpandedJobId] = useState(null);
 
   // Sorting and filtering states
   const [sortBy, setSortBy] = useState("newest");
   const [filterBy, setFilterBy] = useState("all");
 
-  // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
-
-  // Reload state
   const [reloadCount, setReloadCount] = useState(0);
 
   // Saved internships
@@ -195,18 +222,16 @@ const ExploreContent = ({ userId, accessToken }) => {
         setAllJobs(data);
         setAllJobsError("");
 
-        // Sync saved internships with existing internships
-        try {
-          const updatedIds = syncSavedIds(userId, data);
-          setSavedIds(updatedIds);
-        } catch (err) {
-          console.error("Saved internships sync error:", err);
-        }
+        // Sync saved IDs only after loading the complete job list
+        const updatedIds = syncSavedIds(userId, data);
+
+        setSavedIds(updatedIds);
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
 
         console.error("All jobs error:", err);
+
         setAllJobsError(err.message);
       })
       .finally(() => {
@@ -236,7 +261,6 @@ const ExploreContent = ({ userId, accessToken }) => {
 
     if (!keyword || loading) return;
 
-    // Reset the previous search results
     setCurrentPage(1);
     setLoading(true);
     setError("");
@@ -290,13 +314,15 @@ const ExploreContent = ({ userId, accessToken }) => {
     const today = new Date();
 
     const year = today.getFullYear();
+
     const month = String(today.getMonth() + 1).padStart(2, "0");
+
     const day = String(today.getDate()).padStart(2, "0");
 
     return `${year}-${month}-${day}`;
   };
 
-  // Filter internships by deadline
+  // Filter internships
   const filterJobs = (jobList) => {
     const today = getToday();
 
@@ -381,15 +407,17 @@ const ExploreContent = ({ userId, accessToken }) => {
     setExpandedJobId((previousId) => (previousId === jobId ? null : jobId));
   };
 
-  // Save or remove an internship
+  // Save or remove an internship using string IDs
   const toggleSaved = (jobId) => {
+    if (!userId) return;
+
     const id = String(jobId);
 
-    const next = savedIds.map(String).includes(id)
-      ? savedIds.filter((savedId) => String(savedId) !== id)
+    const next = savedIds.includes(id)
+      ? savedIds.filter((savedId) => savedId !== id)
       : [...savedIds, id];
 
-    localStorage.setItem(getSavedKey(userId), JSON.stringify(next));
+    storeSavedIds(userId, next);
 
     setSavedIds(next);
   };
@@ -398,14 +426,18 @@ const ExploreContent = ({ userId, accessToken }) => {
   const renderJobCard = (job) => {
     const expanded = expandedJobId === job.id;
 
-    const saved = savedIds.map(String).includes(String(job.id));
+    const saved = savedIds.includes(String(job.id));
 
     return (
       <article className="explore-card" key={job.id}>
         {/* Job title, company and bookmark */}
 
         <div className="explore-card-main">
-          <CompanyLogo className="explore-company-icon" company={job.company} link={job.applicationLink} />
+          <CompanyLogo
+            className="explore-company-icon"
+            company={job.company}
+            link={job.applicationLink}
+          />
 
           <div className="explore-card-content">
             <h3>{job.role}</h3>
@@ -487,13 +519,11 @@ const ExploreContent = ({ userId, accessToken }) => {
 
   const displayedAllJobs = sortJobs(filterJobs(allJobs));
 
-  // Choose which internship list to display
   const visibleJobs = searched ? displayedJobs : displayedAllJobs;
 
   // Calculate the total number of pages
   const totalPages = Math.max(1, Math.ceil(visibleJobs.length / PAGE_SIZE));
 
-  // Make sure the page number is valid
   const safePage = Math.min(currentPage, totalPages);
 
   // Get internships for the current page
@@ -557,8 +587,6 @@ const ExploreContent = ({ userId, accessToken }) => {
       {/* Internship results */}
 
       <section className="explore-results">
-        {/* Result count, filters and sorting */}
-
         <div className="explore-toolbar">
           <p className="explore-count">
             {loading || (!searched && allJobsLoading)
@@ -584,6 +612,7 @@ const ExploreContent = ({ userId, accessToken }) => {
               <option value="closed">Closed internships</option>
 
               <option value="noDeadline">No deadline</option>
+
               <option value="cuny">CUNY opportunities</option>
             </select>
 
