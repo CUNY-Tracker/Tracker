@@ -6,21 +6,21 @@ import "./Welcome.css";
 
 const applications = [
   {
-    company: "Google",
-    role: "Software Engineering Intern",
+    company: "NYC Parks",
+    role: "Data Analytics Intern",
     date: "Mar 15",
     status: "Interview",
     isNew: true,
   },
   {
-    company: "Microsoft",
-    role: "Product Management Intern",
+    company: "Con Edison",
+    role: "Engineering Intern",
     date: "Mar 14",
     status: "Applied",
   },
   {
-    company: "Amazon",
-    role: "Frontend Developer Intern",
+    company: "NYC Health + Hospitals",
+    role: "Marketing Intern",
     date: "Mar 12",
     status: "Completed",
   },
@@ -174,7 +174,7 @@ const Welcome = () => {
     <main className="welcome-page">
       <nav className="welcome-nav">
         <Link to="/" className="welcome-logo">
-          Trackers
+        Trackers <span style={{ color: "#2d349a", fontWeight: 500 }}>for CUNY</span>
         </Link>
 
         <Link to="/login" className="welcome-nav-login">
@@ -186,7 +186,7 @@ const Welcome = () => {
         <div className="welcome-copy">
           <div className="welcome-journey-pill">
             <FootprintsIcon />
-            <span>Your Journey Starts Here</span>
+            <span>Made by CUNY students, for CUNY students</span>
           </div>
 
           <h1 className="welcome-title">
@@ -195,8 +195,8 @@ const Welcome = () => {
           </h1>
 
           <p className="welcome-description">
-            Discover internship opportunities, track your
-            applications, and share opportunities with others.
+            Find internships shared by students across CUNY, keep every
+            application and deadline in one place, and help your classmates land theirs.
           </p>
 
           <div className="welcome-choices">
@@ -225,15 +225,15 @@ const Welcome = () => {
           <div className="welcome-benefits">
             <div>
               <TargetIcon />
-              Discover internship opportunities
+              Internships shared by CUNY students
             </div>
             <div>
               <TargetIcon />
-              Save and track applications
+              Track every application and deadline
             </div>
             <div>
               <TargetIcon />
-              Share opportunities with students
+              Open to students from every CUNY campus
             </div>
           </div>
         </div>
