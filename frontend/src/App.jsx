@@ -17,6 +17,7 @@ import About from "./pages/About";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Welcome from "./pages/Welcome";
+import CompanyLogo from "./CompanyLogo";
 
 import "./App.css";
 import "./Home.css";
@@ -429,11 +430,7 @@ const Home = () => {
     return (
       <article className="tk-card" key={job.id}>
         <div className="tk-card-top">
-          <div className="tk-logo" aria-hidden="true">
-            {(job.company || "?")
-              .charAt(0)
-              .toUpperCase()}
-          </div>
+          <CompanyLogo className="tk-logo" company={job.company} link={job.applicationLink} />
 
           <div className="tk-card-info">
             <h3>{job.role}</h3>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "react-oidc-context";
+import CompanyLogo from "../CompanyLogo";
 import "./Explore.css";
 
 // Icons
@@ -36,25 +37,6 @@ function BookmarkIcon({ filled }) {
       aria-hidden="true"
     >
       <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-    </svg>
-  );
-}
-
-function BuildingIcon() {
-  return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="4" y="2" width="16" height="20" rx="2" />
-      <path d="M9 22v-4h6v4M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01" />
     </svg>
   );
 }
@@ -416,9 +398,7 @@ const ExploreContent = ({ userId, accessToken }) => {
         {/* Job title, company and bookmark */}
 
         <div className="explore-card-main">
-          <div className="explore-company-icon">
-            <BuildingIcon />
-          </div>
+          <CompanyLogo className="explore-company-icon" company={job.company} link={job.applicationLink} />
 
           <div className="explore-card-content">
             <h3>{job.role}</h3>
