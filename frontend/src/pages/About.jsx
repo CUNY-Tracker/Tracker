@@ -4,9 +4,9 @@ import "./About.css";
 // Team members: edit names and roles here
 const team = [
   { name: "Mariia Nikisheva", role: "Backend & AWS deployment" },
-  { name: "Zhiling Chen", role: "Your role here" },
-  { name: "Sasha Powell", role: "Your role here" },
-  { name: "Alex Kobakhidze", role: "Your role here" },
+  { name: "Zhiling Chen", role: "Frontend & search features" },
+  { name: "Sasha Powell", role: "UI design & login" },
+  { name: "Alex Kobakhidze", role: "Cloud setup & Terraform" },
 ];
 
 const steps = [
