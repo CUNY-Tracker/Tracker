@@ -314,6 +314,13 @@ const ExploreContent = ({ userId, accessToken }) => {
       case "noDeadline":
         return jobList.filter((job) => !job.deadline);
 
+      case "cuny":
+        return jobList.filter(
+          (job) =>
+            job.postedBy === "CUNY" ||
+            (job.applicationLink || "").includes("cuny.edu"),
+        );
+
       default:
         return jobList;
     }
@@ -577,6 +584,7 @@ const ExploreContent = ({ userId, accessToken }) => {
               <option value="closed">Closed internships</option>
 
               <option value="noDeadline">No deadline</option>
+              <option value="cuny">CUNY opportunities</option>
             </select>
 
             {/* Sorting dropdown */}

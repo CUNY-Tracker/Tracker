@@ -1,0 +1,189 @@
+.about-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+  color: #1f2937;
+  text-align: left;
+}
+
+.about-hero {
+  background: #2d349a;
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 56px 48px;
+  margin-bottom: 48px;
+}
+
+.about-eyebrow {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.about-hero h1 {
+  margin: 0 0 16px;
+  color: #ffffff !important;
+  font-size: 44px;
+  line-height: 1.1;
+  font-weight: 800;
+}
+
+.about-lead {
+  margin: 0;
+  max-width: 640px;
+  font-size: 18px;
+  line-height: 1.6;
+  opacity: 0.92;
+}
+
+.about-section {
+  margin-bottom: 48px;
+}
+
+.about-section h2 {
+  margin: 0 0 16px;
+  font-size: 28px;
+  font-weight: 800;
+  color: #2d349a;
+}
+
+.about-section > p {
+  margin: 0;
+  max-width: 720px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: #4b5563;
+}
+
+.about-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.about-step {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.about-step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #2d349a;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.about-step h3 {
+  margin: 14px 0 6px;
+  font-size: 18px;
+}
+
+.about-step p {
+  margin: 0;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+.about-team {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.about-person {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+}
+
+.about-avatar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: #eef0fb;
+  color: #2d349a;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.about-person h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.about-person p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.about-cta {
+  background: #eef0fb;
+  border-radius: 20px;
+  padding: 40px;
+  text-align: center;
+}
+
+.about-cta h2 {
+  margin: 0 0 20px;
+  font-size: 26px;
+  color: #2d349a;
+}
+
+.about-cta-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.about-btn {
+  padding: 12px 22px;
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.about-btn-primary {
+  background: #2d349a;
+  color: #ffffff;
+}
+
+.about-btn-primary:hover {
+  background: #232a7e;
+}
+
+.about-btn-secondary {
+  background: #ffffff;
+  color: #2d349a;
+  border: 1px solid #2d349a;
+}
+
+@media (max-width: 760px) {
+  .about-hero {
+    padding: 36px 24px;
+  }
+
+  .about-hero h1 {
+    font-size: 32px;
+  }
+
+  .about-steps,
+  .about-team {
+    grid-template-columns: 1fr 1fr;
+  }
+}

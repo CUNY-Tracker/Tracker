@@ -1,84 +1,95 @@
-import { useState } from "react";
-import invertlogo from "../assets/trackers_inverted_logo.png";
+import { Link } from "react-router-dom";
+import "./About.css";
 
-// Page for sharing internship opportunities
-const Post = () => {
-  // Post internship states
-  const [company, setCompany] = useState("");
-  const [newRole, setNewRole] = useState("");
-  const [postedBy, setPostedBy] = useState("");
-  const [deadline, setDeadline] = useState("");
-  const [description, setDescription] = useState("");
-  const [applicationLink, setApplicationLink] = useState("");
-  const [posting, setPosting] = useState(false);
-  const [postMessage, setPostMessage] = useState("");
+// Team members: edit names and roles here
+const team = [
+  { name: "Mariia Nikisheva", role: "Backend & AWS deployment" },
+  { name: "Zhiling Chen", role: "Your role here" },
+  { name: "Sasha Powell", role: "Your role here" },
+  { name: "Alex Kobakhidze", role: "Your role here" },
+];
 
-  // Submit a new internship to the backend
-  const postInternship = async (event) => {
-    event.preventDefault();
+const steps = [
+  {
+    number: "1",
+    title: "Find",
+    text: "Browse internships shared by students from every CUNY campus.",
+  },
+  {
+    number: "2",
+    title: "Track",
+    text: "Save the ones you like and keep every deadline in one place.",
+  },
+  {
+    number: "3",
+    title: "Share",
+    text: "Found an opportunity? Post it so your classmates can apply too.",
+  },
+];
 
-    if (!company.trim() || !newRole.trim() || posting) return;
+const About = () => {
+  return (
+    <main className="about-page">
+      <section className="about-hero">
+        <p className="about-eyebrow">About Trackers</p>
+        <h1>Made by CUNY students, for CUNY students.</h1>
+        <p className="about-lead">
+          Getting real experience is hard when you don't know where to look.
+          Trackers puts internships shared by CUNY students in one place, so
+          nobody misses an opportunity.
+        </p>
+      </section>
 
-    setPosting(true);
-    setPostMessage("");
+      <section className="about-section">
+        <h2>Our mission</h2>
+        <p>
+          Every CUNY student deserves a fair shot at the industry they're
+          passionate about. We believe that when students share what they find,
+          everyone grows together.
+        </p>
+      </section>
 
-    try {
-      const response = await fetch("/api/jobs", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          company: company.trim(),
-          role: newRole.trim(),
-          postedBy: postedBy.trim() || "student",
-          deadline: deadline || null,
-          description: description.trim() || null,
-          applicationLink: applicationLink.trim() || null,
-        }),
-      });
+      <section className="about-section">
+        <h2>How it works</h2>
+        <div className="about-steps">
+          {steps.map((step) => (
+            <div className="about-step" key={step.number}>
+              <span className="about-step-number">{step.number}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-      if (!response.ok) {
-        throw new Error("Failed to post internship");
-      }
+      <section className="about-section">
+        <h2>Meet the team</h2>
+        <div className="about-team">
+          {team.map((person) => (
+            <div className="about-person" key={person.name}>
+              <div className="about-avatar">
+                {person.name.charAt(0)}
+              </div>
+              <h3>{person.name}</h3>
+              <p>{person.role}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-      setPostMessage("Internship posted successfully!");
-
-      // Clear the form after submission
-      setCompany("");
-      setNewRole("");
-      setPostedBy("");
-      setDeadline("");
-      setDescription("");
-      setApplicationLink("");
-    } catch (err) {
-      console.error("Post error:", err);
-      setPostMessage("Failed to post internship. Please try again.");
-    } finally {
-      setPosting(false);
-    }
-  };
-
-return (
-  <main>
-          <h2>
-            CUNY students deserve a chance to show off their skills.
-          </h2>
-          <br/>
-          <h2 className="about-text">
-            At Tracker, we understand that it is incredibly difficult for CUNY <br/>
-            students to gain hands-on experience in industries that they're  <br/> 
-            passionate in. That's why we have created a platform that allows <br/>
-            students to view opportunities posted by other students. <br/><br/>
-            We believe that by sharing these opportunities, we can help each other grow and succeed. <br/>
-          </h2>
-          <br/>
-          <img className="logo" src={invertlogo} alt="Tracker logo" />
-          <br/>
-          <h1>Meet the Team!</h1>
-          <br/>
-  </main>
-);
+      <section className="about-cta">
+        <h2>Ready to find your next internship?</h2>
+        <div className="about-cta-buttons">
+          <Link to="/explore" className="about-btn about-btn-primary">
+            Explore internships →
+          </Link>
+          <Link to="/post" className="about-btn about-btn-secondary">
+            Post an internship
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
 };
 
-export default Post;
+export default About;
