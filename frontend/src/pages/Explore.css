@@ -107,7 +107,7 @@ main.explore-page .explore-search button {
   padding: 0 26px;
   border: none;
   border-radius: 10px;
-  background: #1f2937;
+  background: #2d349a;
   color: #ffffff;
   font-family: inherit;
   font-size: 0.86rem;
@@ -485,7 +485,7 @@ main.explore-page .explore-apply {
   gap: 8px;
   padding: 10px 15px;
   border-radius: 8px;
-  background: #1f2937;
+  background: #2d349a;
   color: #ffffff;
   font-size: 0.82rem;
   font-weight: 650;
@@ -522,7 +522,7 @@ main.explore-page .explore-retry {
   padding: 10px 20px;
   border: none;
   border-radius: 8px;
-  background: #1f2937;
+  background: #2d349a;
   color: #ffffff;
   font-family: inherit;
   cursor: pointer;

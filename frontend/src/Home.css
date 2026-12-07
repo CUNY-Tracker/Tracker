@@ -115,7 +115,7 @@
 }
 
 .tk-search button:hover:not(:disabled) {
-  background: #454545;
+  background: #232a7e;
 }
 
 .tk-search button:disabled {
@@ -277,7 +277,7 @@
 }
 
 .tk-chip.is-active {
-  background: #292929;
+  background: #2d349a;
   color: #fff;
 }
 
@@ -524,13 +524,13 @@
 }
 
 .tk-btn-dark {
-  background: #292929;
-  border-color: #292929;
+  background: #2d349a;
+  border-color: #2d349a;
   color: #fff;
 }
 
 .tk-btn-dark:hover {
-  background: #454545;
+  background: #232a7e;
 }
 
 .tk-btn-dark.is-active {
