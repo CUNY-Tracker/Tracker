@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useAuth } from "react-oidc-context";
 
@@ -7,21 +6,26 @@ const Admin = () => {
   const accessToken = auth.user?.access_token;
 
   const [jobs, setJobs] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [completedToken, setCompletedToken] = useState(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [deletingId, setDeletingId] = useState(null);
 
+  // Check whether the current request has finished
+  const loading = Boolean(accessToken) && completedToken !== accessToken;
+
+  const visibleJobs = accessToken && !loading ? jobs : [];
+
   // Load every internship for Admin moderation
   useEffect(() => {
-    if (!accessToken) {
-      setLoading(false);
-      return;
-    }
+    if (!accessToken) return;
+
+    const controller = new AbortController();
 
     const fetchJobs = async () => {
       try {
         const response = await fetch("/api/jobs/admin/all", {
+          signal: controller.signal,
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
@@ -37,24 +41,33 @@ const Admin = () => {
           throw new Error("Invalid response from backend");
         }
 
+        if (controller.signal.aborted) return;
+
         setJobs(data);
         setError("");
       } catch (err) {
+        if (controller.signal.aborted) return;
+
         console.error("Admin fetch error:", err);
+        setJobs([]);
         setError("Unable to load internship listings.");
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setCompletedToken(accessToken);
+        }
       }
     };
 
     fetchJobs();
+
+    return () => controller.abort();
   }, [accessToken]);
 
   // Admin can remove any internship
   const handleDelete = async (job) => {
-    const confirmed = window.confirm(
-      `Remove "${job.role}" at ${job.company}?`
-    );
+    if (!accessToken || deletingId !== null || loading) return;
+
+    const confirmed = window.confirm(`Remove "${job.role}" at ${job.company}?`);
 
     if (!confirmed) return;
 
@@ -63,23 +76,18 @@ const Admin = () => {
     setMessage("");
 
     try {
-      const response = await fetch(
-        `/api/jobs/admin/${job.id}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
+      const response = await fetch(`/api/jobs/admin/${job.id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
 
       if (!response.ok) {
         throw new Error("Unable to remove internship");
       }
 
-      setJobs((previous) =>
-        previous.filter((item) => item.id !== job.id)
-      );
+      setJobs((previous) => previous.filter((item) => item.id !== job.id));
 
       setMessage("Internship removed successfully.");
     } catch (err) {
@@ -95,67 +103,52 @@ const Admin = () => {
       <div className="tk-page">
         <section className="tk-hero">
           <h2>Admin Dashboard</h2>
-          <p>
-            Review and manage internship listings
-            across Trackers.
-          </p>
+          <p>Review and manage internship listings across Trackers.</p>
         </section>
 
         <section>
           <div className="tk-list-header">
             <h2>All Internship Listings</h2>
-            <p>{jobs.length} listings</p>
+            <p>{visibleJobs.length} listings</p>
           </div>
 
-          {loading && (
+          {loading && <p className="tk-message">Loading internships...</p>}
+
+          {!accessToken && (
             <p className="tk-message">
-              Loading internships...
+              Please log in to access the Admin Dashboard.
             </p>
           )}
 
-          {error && (
+          {accessToken && !loading && error && (
             <p className="tk-message" role="alert">
               {error}
             </p>
           )}
 
-          {message && (
+          {accessToken && !loading && message && (
             <p className="tk-message" role="status">
               {message}
             </p>
           )}
 
-          {!loading && !error && jobs.length === 0 && (
-            <p className="tk-message">
-              No internships have been posted yet.
-            </p>
+          {accessToken && !loading && !error && visibleJobs.length === 0 && (
+            <p className="tk-message">No internships have been posted yet.</p>
           )}
 
           <div className="tk-list">
-            {jobs.map((job) => (
+            {visibleJobs.map((job) => (
               <article className="tk-card" key={job.id}>
                 <div className="tk-card-top">
-                  <div
-                    className="tk-logo"
-                    aria-hidden="true"
-                  >
-                    {(job.company || "?")
-                      .charAt(0)
-                      .toUpperCase()}
+                  <div className="tk-logo" aria-hidden="true">
+                    {(job.company || "?").charAt(0).toUpperCase()}
                   </div>
 
                   <div className="tk-card-info">
                     <h3>{job.role}</h3>
-                    <p className="tk-company">
-                      {job.company}
-                    </p>
-                    <p>
-                      Posted by:{" "}
-                      {job.postedBy || "Unknown"}
-                    </p>
-                    <p>
-                      Listing ID: {job.id}
-                    </p>
+                    <p className="tk-company">{job.company}</p>
+                    <p>Posted by: {job.postedBy || "Unknown"}</p>
+                    <p>Listing ID: {job.id}</p>
                   </div>
                 </div>
 
@@ -166,13 +159,11 @@ const Admin = () => {
                   </p>
 
                   <p>
-                    <strong>Deadline:</strong>{" "}
-                    {job.deadline || "Not specified"}
+                    <strong>Deadline:</strong> {job.deadline || "Not specified"}
                   </p>
 
                   <p>
-                    <strong>Owner ID:</strong>{" "}
-                    {job.ownerId || "Legacy listing"}
+                    <strong>Owner ID:</strong> {job.ownerId || "Legacy listing"}
                   </p>
 
                   {job.applicationLink && (
@@ -189,19 +180,15 @@ const Admin = () => {
                 </div>
 
                 <div className="tk-card-bottom">
-                  <span className="tk-posted">
-                    Internship #{job.id}
-                  </span>
+                  <span className="tk-posted">Internship #{job.id}</span>
 
                   <button
                     type="button"
                     className="tk-btn tk-btn-dark"
                     onClick={() => handleDelete(job)}
-                    disabled={deletingId !== null}
+                    disabled={deletingId !== null || loading}
                   >
-                    {deletingId === job.id
-                      ? "Removing..."
-                      : "Remove Listing"}
+                    {deletingId === job.id ? "Removing..." : "Remove Listing"}
                   </button>
                 </div>
               </article>

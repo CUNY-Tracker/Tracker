@@ -4,7 +4,7 @@ import "./About.css";
 // Team members: edit names and roles here
 const team = [
   { name: "Mariia Nikisheva", role: "Backend Developer" },
-  { name: "Zhiling Chen", role: "Fontend Developer" },
+  { name: "Zhiling Chen", role: "Frontend Developer" },
   { name: "Sasha Powell", role: "Backend Developer" },
   { name: "Alex Kobakhidze", role: "Frontend Developer" },
 ];
