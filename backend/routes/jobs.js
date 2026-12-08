@@ -1,4 +1,3 @@
-
 import express from 'express';
 import db from '../db.js';
 import requireAuth from '../middleware/requireAuth.js';
@@ -10,6 +9,143 @@ router.use(requireAuth);
 
 const isPoster = (req) => req.user.groups.includes('Poster');
 const isAdmin = (req) => req.user.groups.includes('Admin');
+
+// Maximum length for each internship field
+const LIMITS = {
+  company: 100,
+  role: 150,
+  postedBy: 100,
+  description: 5000,
+  applicationLink: 2048,
+};
+
+// Get today's date in New York
+const getToday = () => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+
+  const year = parts.find((part) => part.type === 'year').value;
+  const month = parts.find((part) => part.type === 'month').value;
+  const day = parts.find((part) => part.type === 'day').value;
+
+  return `${year}-${month}-${day}`;
+};
+
+// Check if the application link is valid
+const isValidUrl = (value) => {
+  try {
+    const url = new URL(value);
+
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+// Check if the deadline is a valid calendar date
+const isValidDate = (value) => {
+  if (
+    typeof value !== 'string' ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value)
+  ) {
+    return false;
+  }
+
+  const date = new Date(`${value}T00:00:00Z`);
+
+  if (Number.isNaN(date.getTime())) {
+    return false;
+  }
+
+  return date.toISOString().slice(0, 10) === value;
+};
+
+// Validate internship data before saving
+const validateJob = (body, existingJob = null) => {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return 'Invalid internship information';
+  }
+
+  const {
+    company,
+    role,
+    postedBy,
+    deadline,
+    description,
+    applicationLink,
+  } = body;
+
+  // Check required fields
+  if (
+    typeof company !== 'string' ||
+    !company.trim() ||
+    typeof role !== 'string' ||
+    !role.trim()
+  ) {
+    return 'Company and role are required';
+  }
+
+  // Check field types and character limits
+  const fields = [
+    ['Company name', company, LIMITS.company],
+    ['Job title', role, LIMITS.role],
+    ['Poster name', postedBy, LIMITS.postedBy],
+    ['Job description', description, LIMITS.description],
+    ['Application link', applicationLink, LIMITS.applicationLink],
+  ];
+
+  for (const [label, value, limit] of fields) {
+    if (value === undefined || value === null) {
+      continue;
+    }
+
+    if (typeof value !== 'string') {
+      return `${label} must be a string`;
+    }
+
+    if (value.length > limit) {
+      return `${label} cannot exceed ${limit} characters`;
+    }
+  }
+
+  // Validate the application link
+  if (
+    typeof applicationLink === 'string' &&
+    applicationLink.trim() &&
+    !isValidUrl(applicationLink.trim())
+  ) {
+    return 'Please enter a valid HTTP or HTTPS URL';
+  }
+
+  // Validate the application deadline
+  if (
+    deadline !== undefined &&
+    deadline !== null &&
+    deadline !== ''
+  ) {
+    if (!isValidDate(deadline)) {
+      return 'Application deadline must be a valid YYYY-MM-DD date';
+    }
+
+    const originalDeadline = existingJob?.deadline
+      ? String(existingJob.deadline).slice(0, 10)
+      : '';
+
+    // Allow an existing expired deadline if it has not changed
+    const isUnchangedDeadline =
+      existingJob !== null && deadline === originalDeadline;
+
+    if (deadline < getToday() && !isUnchangedDeadline) {
+      return 'Application deadline cannot be in the past';
+    }
+  }
+
+  return null;
+};
 
 // GET /api/jobs -> all jobs, newest first
 router.get('/', async (req, res, next) => {
@@ -148,6 +284,15 @@ router.post('/', async (req, res, next) => {
       });
     }
 
+    // Validate the internship before inserting it
+    const validationError = validateJob(req.body);
+
+    if (validationError) {
+      return res.status(400).json({
+        error: validationError,
+      });
+    }
+
     const {
       company,
       role,
@@ -156,17 +301,6 @@ router.post('/', async (req, res, next) => {
       description,
       applicationLink,
     } = req.body;
-
-    if (
-      typeof company !== 'string' ||
-      !company.trim() ||
-      typeof role !== 'string' ||
-      !role.trim()
-    ) {
-      return res.status(400).json({
-        error: 'Company and role are required',
-      });
-    }
 
     // Owner comes from Cognito, never from the frontend
     const ownerId = req.user.id;
@@ -238,6 +372,18 @@ router.put('/:id', async (req, res, next) => {
       });
     }
 
+    // Validate the updated internship using its original data
+    const validationError = validateJob(
+      req.body,
+      existing.rows[0]
+    );
+
+    if (validationError) {
+      return res.status(400).json({
+        error: validationError,
+      });
+    }
+
     const {
       company,
       role,
@@ -246,17 +392,6 @@ router.put('/:id', async (req, res, next) => {
       description,
       applicationLink,
     } = req.body;
-
-    if (
-      typeof company !== 'string' ||
-      !company.trim() ||
-      typeof role !== 'string' ||
-      !role.trim()
-    ) {
-      return res.status(400).json({
-        error: 'Company and role are required',
-      });
-    }
 
     await db.execute({
       sql: `UPDATE jobs

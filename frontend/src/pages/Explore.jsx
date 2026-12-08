@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "react-oidc-context";
 import CompanyLogo from "../CompanyLogo";
+import { getToday } from "../utils/date";
 import "./Explore.css";
 
 // Icons
@@ -138,6 +139,36 @@ const formatDeadline = (deadline) => {
     day: "numeric",
     year: "numeric",
   });
+};
+
+// Check if an internship is related to CUNY
+const isCunyOpportunity = (job) => {
+  const postedBy = String(job.postedBy || "")
+    .trim()
+    .toLowerCase();
+
+  if (postedBy === "cuny") {
+    return true;
+  }
+
+  if (!job.applicationLink) {
+    return false;
+  }
+
+  try {
+    const url = new URL(job.applicationLink);
+
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return false;
+    }
+
+    const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+
+    // Match the CUNY domain and its subdomains
+    return hostname === "cuny.edu" || hostname.endsWith(".cuny.edu");
+  } catch {
+    return false;
+  }
 };
 
 const Explore = () => {
@@ -309,19 +340,6 @@ const ExploreContent = ({ userId, accessToken }) => {
     setExpandedJobId(null);
   };
 
-  // Get today's date
-  const getToday = () => {
-    const today = new Date();
-
-    const year = today.getFullYear();
-
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-
-    const day = String(today.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-  };
-
   // Filter internships
   const filterJobs = (jobList) => {
     const today = getToday();
@@ -341,11 +359,7 @@ const ExploreContent = ({ userId, accessToken }) => {
         return jobList.filter((job) => !job.deadline);
 
       case "cuny":
-        return jobList.filter(
-          (job) =>
-            job.postedBy === "CUNY" ||
-            (job.applicationLink || "").includes("cuny.edu"),
-        );
+        return jobList.filter(isCunyOpportunity);
 
       default:
         return jobList;

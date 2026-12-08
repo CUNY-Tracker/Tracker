@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
+import { getToday } from "../utils/date";
 import "./Post.css";
 
 // Maximum length for each form field
@@ -21,6 +22,7 @@ const Post = () => {
   const [newRole, setNewRole] = useState("");
   const [postedBy, setPostedBy] = useState("");
   const [deadline, setDeadline] = useState("");
+  const [originalDeadline, setOriginalDeadline] = useState("");
   const [description, setDescription] = useState("");
   const [applicationLink, setApplicationLink] = useState("");
 
@@ -45,15 +47,6 @@ const Post = () => {
     }
   };
 
-  // Get today's date
-  const getToday = () => {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    const day = String(today.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
-  };
-
   // Format the internship deadline
   const formatDeadline = (value) => {
     if (!value) return "No deadline";
@@ -69,6 +62,21 @@ const Post = () => {
       day: "numeric",
       year: "numeric",
     });
+  };
+
+  // Read the backend error message safely
+  const getErrorMessage = async (response, fallback) => {
+    try {
+      const data = await response.json();
+
+      if (typeof data?.error === "string" && data.error.trim()) {
+        return data.error.trim();
+      }
+
+      return fallback;
+    } catch {
+      return fallback;
+    }
   };
 
   // Ignore spaces and letter case when comparing text
@@ -184,6 +192,7 @@ const Post = () => {
     setNewRole("");
     setPostedBy("");
     setDeadline("");
+    setOriginalDeadline("");
     setDescription("");
     setApplicationLink("");
     setEditingId(null);
@@ -202,11 +211,16 @@ const Post = () => {
   const editListing = (job) => {
     if (posting) return;
 
+    const existingDeadline = job.deadline
+      ? String(job.deadline).slice(0, 10)
+      : "";
+
     setEditingId(job.id);
     setCompany(job.company || "");
     setNewRole(job.role || "");
     setPostedBy(job.postedBy || "");
-    setDeadline(job.deadline ? String(job.deadline).slice(0, 10) : "");
+    setDeadline(existingDeadline);
+    setOriginalDeadline(existingDeadline);
     setDescription(job.description || "");
     setApplicationLink(job.applicationLink || "");
 
@@ -266,8 +280,12 @@ const Post = () => {
       return;
     }
 
-    // Validate the application deadline
-    if (deadline && deadline < getToday()) {
+    const isEditing = editingId !== null;
+
+    // Allow an existing expired deadline if it has not changed
+    const isUnchangedDeadline = isEditing && deadline === originalDeadline;
+
+    if (deadline && deadline < getToday() && !isUnchangedDeadline) {
       setPostStatus("error");
       setPostMessage("Application deadline cannot be in the past.");
       return;
@@ -303,8 +321,6 @@ const Post = () => {
     setPosting(true);
 
     try {
-      const isEditing = editingId !== null;
-
       const endpoint = isEditing ? `/api/jobs/${editingId}` : "/api/jobs";
 
       const response = await fetch(endpoint, {
@@ -335,9 +351,15 @@ const Post = () => {
         return;
       }
 
+      // Display the validation error returned by the backend
       if (response.status === 400) {
+        const message = await getErrorMessage(
+          response,
+          "Invalid internship information.",
+        );
+
         setPostStatus("error");
-        setPostMessage("Invalid internship information.");
+        setPostMessage(message);
         return;
       }
 
@@ -534,7 +556,9 @@ const Post = () => {
                 disabled={posting}
                 rows={5}
               />
+
               {/* Display the character count */}
+
               <small>
                 {description.length} / {LIMITS.description} characters
               </small>
